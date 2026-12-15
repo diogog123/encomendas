@@ -1,0 +1,10 @@
+CACHE MANIFEST
+# Encomendas de Natal - versao 1.0 (2026-12-15)
+# Sempre que mudares o index.html, muda esta linha de versao para o iPad ir buscar a nova.
+
+CACHE:
+index.html
+icon.png
+
+NETWORK:
+*
