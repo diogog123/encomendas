@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Encomendas">
 <meta name="format-detection" content="telephone=no">
 <link rel="apple-touch-icon" href="icon.png">
@@ -46,6 +46,12 @@ button {
   border-radius: 22px; background: rgba(255,255,255,0.2); color: #fff; font-size: 19px; font-weight: bold;
 }
 #relogio { position: absolute; right: 18px; top: 0; height: 64px; line-height: 64px; font-size: 17px; opacity: 0.85; }
+/* Aberta pelo ícone do ecrã principal: a barra do iOS (hora, bateria) fica por cima do topo vermelho */
+body.standalone #topo { height: 84px; }
+body.standalone #topo-titulo, body.standalone #relogio { top: 20px; }
+body.standalone #topo-voltar { top: 30px; }
+body.standalone #ecra { top: 84px; }
+body.standalone #modal { margin-top: 44px; }
 #ecra {
   position: absolute; top: 64px; left: 0; right: 0; bottom: 0;
   overflow-y: auto; -webkit-overflow-scrolling: touch;
@@ -285,7 +291,7 @@ button {
   'use strict';
 
   /* ======================= CONFIGURAÇÃO ======================= */
-  var VERSAO = '1.0';
+  var VERSAO = '1.1';
   var CHAVE = 'pastelaria-encomendas-v1';
 
   // Dias de levantamento. Para acrescentar um dia, basta juntar uma linha.
@@ -1181,9 +1187,11 @@ button {
   // necessário para o :active funcionar no Safari do iOS
   document.addEventListener('touchstart', function () {}, false);
 
+  var SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  var MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
   function relogio() {
     var d = new Date();
-    $('relogio').innerHTML = pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' &middot; ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    $('relogio').innerHTML = SEMANA[d.getDay()] + ', ' + d.getDate() + ' ' + MESES[d.getMonth()];
   }
 
   /* ======================= ARRANQUE ======================= */
@@ -1195,8 +1203,9 @@ button {
       mostrarFaixa('Há uma versão nova da app.', 'Atualizar agora', 'atualizar-app');
     }, false);
   }
+  if (window.navigator.standalone) document.body.className += ' standalone';
   relogio();
-  setInterval(relogio, 20000);
+  setInterval(relogio, 60000);
   ir('menu');
 })();
 </script>
