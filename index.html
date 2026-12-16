@@ -68,6 +68,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 .centro { text-align: center; }
 .grelha { display: flex; flex-wrap: wrap; margin: 0 -5px; }
 .cel3 { width: 33.333%; padding: 5px; }
+.cel4 { width: 25%; padding: 4px; }
 .chips { display: flex; flex-wrap: wrap; margin: 0 -4px; }
 .chip {
   margin: 4px; padding: 0 18px; height: 46px; line-height: 46px; border-radius: 23px;
@@ -116,7 +117,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 .menu-btn .txt { font-size: 24px; font-weight: bold; }
 .menu-btn.principal { background: #7a1f1f; color: #fff; }
 .dias-resumo { display: flex; flex-wrap: wrap; margin: 0 -6px; }
-.dia-cel { width: 16.666%; padding: 6px; }
+.dia-cel { width: 25%; padding: 6px; }
 .dia-card { background: #fff; border-radius: 16px; padding: 12px 4px; text-align: center; box-shadow: 0 2px 6px rgba(80,50,20,0.10); }
 .dia-card .d { font-size: 19px; font-weight: bold; }
 .dia-card .s { font-size: 14px; color: #8a7360; }
@@ -303,7 +304,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   .menu-btn .ico { font-size: 38px; margin: 0 18px 0 0; }
   .menu-btn .txt { font-size: 22px; }
   .dias-resumo { margin: 0 -4px; }
-  .dia-cel { width: 33.333%; padding: 4px; }
+  .dia-cel { width: 25%; padding: 4px; }
   .dia-card { padding: 10px 2px; }
   .dia-card .n { font-size: 30px; }
 
@@ -372,14 +373,16 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   'use strict';
 
   /* ======================= CONFIGURAÇÃO ======================= */
-  var VERSAO = '1.5';
+  var VERSAO = '1.6';
   var CHAVE = 'pastelaria-encomendas-v1';
 
   // Dias de levantamento. Para acrescentar um dia, basta juntar uma linha.
   var DIAS = [
+    { id: '2026-12-22', nome: '22 Dez', semana: 'terça' },
     { id: '2026-12-23', nome: '23 Dez', semana: 'quarta' },
     { id: '2026-12-24', nome: '24 Dez', semana: 'quinta' },
     { id: '2026-12-25', nome: '25 Dez', semana: 'sexta' },
+    { id: '2026-12-29', nome: '29 Dez', semana: 'terça' },
     { id: '2026-12-30', nome: '30 Dez', semana: 'quarta' },
     { id: '2026-12-31', nome: '31 Dez', semana: 'quinta' },
     { id: '2027-01-01', nome: '1 Jan', semana: 'sexta' }
@@ -389,7 +392,8 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     { id: 'pdl', nome: 'Pão de Ló', cor: '#c58b2b' },
     { id: 'rei', nome: 'Bolo Rei', cor: '#a8322d' },
     { id: 'bolos', nome: 'Bolos, tortas e sobremesas', cor: '#7b4f8f' },
-    { id: 'doces', nome: 'Doces', cor: '#2f6b4f' }
+    { id: 'doces', nome: 'Doces', cor: '#2f6b4f' },
+    { id: 'salgados', nome: 'Salgados', cor: '#3d6a8a' }
   ];
 
   // Pesos que aparecem como botões (há sempre o botão "Outro…" para escrever um peso qualquer)
@@ -428,7 +432,9 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     { id: 'doces-brancos', nome: 'Doces Brancos', cat: 'doces', modo: 'kg' },
     { id: 'hungaras', nome: 'Húngaras', cat: 'doces', modo: 'kg' },
     { id: 'macapaes', nome: 'Maçapães', cat: 'doces', modo: 'kg' },
-    { id: 'brigadeiros', nome: 'Brigadeiros', cat: 'doces', modo: 'un' }
+    { id: 'brigadeiros', nome: 'Brigadeiros', cat: 'doces', modo: 'un' },
+
+    { id: 'bola-carne', nome: 'Bola de Carne', cat: 'salgados', modo: 'kg' }
   ];
 
   var ESTADOS = [
@@ -735,7 +741,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     var h = '<div class="grelha">';
     for (var k = 0; k < DIAS.length; k++) {
       var d = DIAS[k];
-      h += '<div class="cel3"><div class="chip bloco' + (nova.dia === d.id ? ' ativo' : '') + '" data-a="nova-dia" data-v="' + d.id + '">' +
+      h += '<div class="cel4"><div class="chip bloco' + (nova.dia === d.id ? ' ativo' : '') + '" data-a="nova-dia" data-v="' + d.id + '">' +
         esc(d.nome) + '<small>' + esc(d.semana) + '</small></div></div>';
     }
     return h + '</div>';
