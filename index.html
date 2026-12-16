@@ -251,6 +251,12 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 }
 .inv-nome { flex: 1; font-size: 20px; font-weight: bold; }
 .inv-det { font-size: 16px; font-weight: normal; color: #8a7360; margin-top: 3px; }
+.inv-dia-titulo {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin: 22px 0 10px; padding: 10px 16px; border-radius: 12px;
+  background: #7a1f1f; color: #fff; font-size: 21px; font-weight: bold;
+}
+.inv-dia-titulo small { font-size: 15px; font-weight: normal; opacity: 0.85; margin-left: 10px; white-space: nowrap; }
 .inv-qt { display: inline-block; margin-top: 4px; font-size: 20px; color: #2f6b4f; }
 .inv-total { margin-left: 14px; text-align: right; font-size: 28px; font-weight: bold; color: #7a1f1f; white-space: nowrap; line-height: 1.15; }
 
@@ -343,6 +349,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   .inv-det { font-size: 14px; }
   .inv-total { font-size: 23px; }
   .inv-qt { font-size: 17px; }
+  .inv-dia-titulo { font-size: 18px; padding: 9px 12px; }
 
   .bk { padding: 4px 10px 40px; }
   .bk-botoes { display: block; margin: 10px 0 0; }
@@ -373,7 +380,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   'use strict';
 
   /* ======================= CONFIGURAÇÃO ======================= */
-  var VERSAO = '1.6';
+  var VERSAO = '1.7';
   var CHAVE = 'pastelaria-encomendas-v1';
 
   // Dias de levantamento. Para acrescentar um dia, basta juntar uma linha.
@@ -1047,10 +1054,11 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     return k < 0 ? 99 : k;
   }
 
-  function calcInv() {
+  // dia: 'todos' ou o id de um dia
+  function calcInv(dia) {
     var mapa = {}, chaves = [], n = 0;
     dados.encomendas.forEach(function (e) {
-      if (filtros.invDia !== 'todos' && e.dia !== filtros.invDia) return;
+      if (dia !== 'todos' && e.dia !== dia) return;
       if (filtros.invSo && e.estado !== 'porfazer') return;
       n++;
       e.itens.forEach(function (it) {
@@ -1077,22 +1085,11 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     return { n: n, linhas: linhas };
   }
 
-  function renderInv() {
-    var r = calcInv(), h = '<div class="inv"><div class="chips rolar">', k;
-    h += chip('inv-dia', 'todos', 'Todos os dias', filtros.invDia === 'todos');
-    for (k = 0; k < DIAS.length; k++) h += chip('inv-dia', DIAS[k].id, DIAS[k].nome, filtros.invDia === DIAS[k].id);
-    h += '</div><div class="chips rolar">' +
-      chip('inv-so', '0', 'Todas as encomendas', !filtros.invSo) +
-      chip('inv-so', '1', 'Só as que estão por fazer', filtros.invSo) + '</div>';
-    h += '<div class="inv-info">' + (filtros.invDia === 'todos' ? 'Todos os dias' : 'Dia ' + esc(diaCompleto(filtros.invDia))) +
-      ' &middot; ' + r.n + (r.n === 1 ? ' encomenda' : ' encomendas') + (filtros.invSo ? ' por fazer' : '') + '</div>';
-
-    if (!r.linhas.length) h += '<div class="vazio grande">Não há produtos encomendados com estes filtros.</div>';
-
-    var catAtual = null;
-    for (k = 0; k < r.linhas.length; k++) {
-      var l = r.linhas[k], p = PROD[l.p], cat = p ? CAT[p.cat] : null, cid = cat ? cat.id : 'outros';
-      if (cid !== catAtual) { h += '<div class="sec-titulo">' + esc(cat ? cat.nome : 'Outros') + '</div>'; catAtual = cid; }
+  function htmlLinhasInv(linhas, comCategorias) {
+    var h = '', catAtual = null, k;
+    for (k = 0; k < linhas.length; k++) {
+      var l = linhas[k], p = PROD[l.p], cat = p ? CAT[p.cat] : null, cid = cat ? cat.id : 'outros';
+      if (comCategorias && cid !== catAtual) { h += '<div class="sec-titulo">' + esc(cat ? cat.nome : 'Outros') + '</div>'; catAtual = cid; }
       var tot = [], det = [], qt = l.pecas + l.un;
       if (l.kg > 0) {
         tot.push(num(l.kg) + ' kg');
@@ -1105,6 +1102,38 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       h += '<div class="inv-linha" style="border-left-color:' + (cat ? cat.cor : '#999') + '"><div class="inv-nome">' +
         esc(nomeItem({ p: l.p, v: l.v })) + (det.length ? '<div class="inv-det">' + det.join(' &middot; ') + '</div>' : '') +
         '</div><div class="inv-total">' + tot.join('<br>') + '</div></div>';
+    }
+    return h;
+  }
+
+  function textoEncs(n) { return n + (n === 1 ? ' encomenda' : ' encomendas') + (filtros.invSo ? ' por fazer' : ''); }
+
+  function renderInv() {
+    var h = '<div class="inv"><div class="chips rolar">', k, r;
+    h += chip('inv-dia', 'todos', 'Todos os dias', filtros.invDia === 'todos');
+    h += chip('inv-dia', 'diaadia', 'Dia a dia', filtros.invDia === 'diaadia');
+    for (k = 0; k < DIAS.length; k++) h += chip('inv-dia', DIAS[k].id, DIAS[k].nome, filtros.invDia === DIAS[k].id);
+    h += '</div><div class="chips rolar">' +
+      chip('inv-so', '0', 'Todas as encomendas', !filtros.invSo) +
+      chip('inv-so', '1', 'Só as que estão por fazer', filtros.invSo) + '</div>';
+
+    if (filtros.invDia === 'diaadia') {
+      // todos os dias, um a seguir ao outro, cada um com as suas quantidades
+      var algum = false;
+      for (k = 0; k < DIAS.length; k++) {
+        r = calcInv(DIAS[k].id);
+        if (!r.n) continue;
+        algum = true;
+        h += '<div class="inv-dia-titulo"><span>' + esc(diaCompleto(DIAS[k].id)) + '</span><small>' + textoEncs(r.n) + '</small></div>';
+        h += htmlLinhasInv(r.linhas, false);
+      }
+      if (!algum) h += '<div class="vazio grande">Não há encomendas com estes filtros.</div>';
+    } else {
+      r = calcInv(filtros.invDia);
+      h += '<div class="inv-info">' + (filtros.invDia === 'todos' ? 'Todos os dias' : 'Dia ' + esc(diaCompleto(filtros.invDia))) +
+        ' &middot; ' + textoEncs(r.n) + '</div>';
+      if (!r.linhas.length) h += '<div class="vazio grande">Não há produtos encomendados com estes filtros.</div>';
+      h += htmlLinhasInv(r.linhas, true);
     }
     $('ecra').innerHTML = h + '</div>';
   }
