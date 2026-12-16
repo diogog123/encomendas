@@ -247,6 +247,7 @@ body.standalone #modal { margin-top: 44px; }
 }
 .inv-nome { flex: 1; font-size: 20px; font-weight: bold; }
 .inv-det { font-size: 16px; font-weight: normal; color: #8a7360; margin-top: 3px; }
+.inv-qt { display: inline-block; margin-top: 4px; font-size: 20px; color: #2f6b4f; }
 .inv-total { margin-left: 14px; text-align: right; font-size: 28px; font-weight: bold; color: #7a1f1f; white-space: nowrap; line-height: 1.15; }
 
 /* ---------- cópia de segurança ---------- */
@@ -291,7 +292,7 @@ body.standalone #modal { margin-top: 44px; }
   'use strict';
 
   /* ======================= CONFIGURAÇÃO ======================= */
-  var VERSAO = '1.3';
+  var VERSAO = '1.4';
   var CHAVE = 'pastelaria-encomendas-v1';
 
   // Dias de levantamento. Para acrescentar um dia, basta juntar uma linha.
@@ -948,9 +949,10 @@ body.standalone #modal { margin-top: 44px; }
       n++;
       e.itens.forEach(function (it) {
         var ch = it.p + '|' + (it.v || ''), r = mapa[ch];
-        if (!r) { r = mapa[ch] = { p: it.p, v: it.v || null, kg: 0, un: 0, tam: {} }; chaves.push(ch); }
+        if (!r) { r = mapa[ch] = { p: it.p, v: it.v || null, kg: 0, pecas: 0, un: 0, tam: {} }; chaves.push(ch); }
         if (it.m === 'kg') {
           r.kg += it.kg * it.q;
+          r.pecas += it.q;
           var t = String(it.kg);
           r.tam[t] = (r.tam[t] || 0) + it.q;
         } else {
@@ -985,13 +987,15 @@ body.standalone #modal { margin-top: 44px; }
     for (k = 0; k < r.linhas.length; k++) {
       var l = r.linhas[k], p = PROD[l.p], cat = p ? CAT[p.cat] : null, cid = cat ? cat.id : 'outros';
       if (cid !== catAtual) { h += '<div class="sec-titulo">' + esc(cat ? cat.nome : 'Outros') + '</div>'; catAtual = cid; }
-      var tot = [], det = [];
+      var tot = [], det = [], qt = l.pecas + l.un;
       if (l.kg > 0) {
         tot.push(num(l.kg) + ' kg');
+        tot.push('<span class="inv-qt">' + qt + ' un.</span>');
         var tams = Object.keys(l.tam).sort(function (a, b) { return parseFloat(b) - parseFloat(a); });
         for (var j = 0; j < tams.length; j++) det.push(l.tam[tams[j]] + ' &times; ' + num(parseFloat(tams[j])) + ' kg');
       }
-      if (l.un > 0) { tot.push(l.un + ' un.'); if (l.kg > 0) det.push(l.un + ' à unidade'); }
+      if (l.kg === 0) tot.push(qt + ' un.');
+      else if (l.un > 0) det.push(l.un + ' à unidade');
       h += '<div class="inv-linha" style="border-left-color:' + (cat ? cat.cor : '#999') + '"><div class="inv-nome">' +
         esc(nomeItem({ p: l.p, v: l.v })) + (det.length ? '<div class="inv-det">' + det.join(' &middot; ') + '</div>' : '') +
         '</div><div class="inv-total">' + tot.join('<br>') + '</div></div>';
