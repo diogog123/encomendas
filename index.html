@@ -68,7 +68,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 .centro { text-align: center; }
 .grelha { display: flex; flex-wrap: wrap; margin: 0 -5px; }
 .cel3 { width: 33.333%; padding: 5px; }
-.cel4 { width: 25%; padding: 4px; }
+.cel5 { width: 20%; padding: 3px; }
 .chips { display: flex; flex-wrap: wrap; margin: 0 -4px; }
 .chip {
   margin: 4px; padding: 0 18px; height: 46px; line-height: 46px; border-radius: 23px;
@@ -117,7 +117,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 .menu-btn .txt { font-size: 24px; font-weight: bold; }
 .menu-btn.principal { background: #7a1f1f; color: #fff; }
 .dias-resumo { display: flex; flex-wrap: wrap; margin: 0 -6px; }
-.dia-cel { width: 25%; padding: 6px; }
+.dia-cel { width: 20%; padding: 6px; }
 .dia-card { background: #fff; border-radius: 16px; padding: 12px 4px; text-align: center; box-shadow: 0 2px 6px rgba(80,50,20,0.10); }
 .dia-card .d { font-size: 19px; font-weight: bold; }
 .dia-card .s { font-size: 14px; color: #8a7360; }
@@ -160,6 +160,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   .nova-prod { right: 330px; }
   .nova-painel { width: 330px; }
   .nova-prod .cel3 { width: 50%; }
+  .nova-painel .cel5 { width: 25%; }
 }
 
 /* ---------- modal ---------- */
@@ -310,7 +311,9 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   .menu-btn .ico { font-size: 38px; margin: 0 18px 0 0; }
   .menu-btn .txt { font-size: 22px; }
   .dias-resumo { margin: 0 -4px; }
-  .dia-cel { width: 25%; padding: 4px; }
+  .dia-cel { width: 20%; padding: 3px; }
+  .dia-card .d { font-size: 16px; }
+  .dia-card .s { font-size: 12px; }
   .dia-card { padding: 10px 2px; }
   .dia-card .n { font-size: 30px; }
 
@@ -360,6 +363,9 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 @media (max-width: 499px) {
   .nova-movel .cel3 { width: 50%; }
 }
+@media (max-width: 349px) {
+  .cel5, .dia-cel { width: 25%; }
+}
 </style>
 </head>
 <body>
@@ -380,19 +386,16 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   'use strict';
 
   /* ======================= CONFIGURAÇÃO ======================= */
-  var VERSAO = '1.7';
+  var VERSAO = '1.9';
   var CHAVE = 'pastelaria-encomendas-v1';
 
   // Dias de levantamento. Para acrescentar um dia, basta juntar uma linha.
   var DIAS = [
+    { id: '2026-12-21', nome: '21 Dez', semana: 'segunda' },
     { id: '2026-12-22', nome: '22 Dez', semana: 'terça' },
     { id: '2026-12-23', nome: '23 Dez', semana: 'quarta' },
     { id: '2026-12-24', nome: '24 Dez', semana: 'quinta' },
-    { id: '2026-12-25', nome: '25 Dez', semana: 'sexta' },
-    { id: '2026-12-29', nome: '29 Dez', semana: 'terça' },
-    { id: '2026-12-30', nome: '30 Dez', semana: 'quarta' },
-    { id: '2026-12-31', nome: '31 Dez', semana: 'quinta' },
-    { id: '2027-01-01', nome: '1 Jan', semana: 'sexta' }
+    { id: '2026-12-25', nome: '25 Dez', semana: 'sexta' }
   ];
 
   var CATEGORIAS = [
@@ -526,8 +529,36 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       .replace(/[óòôõö]/g, 'o').replace(/[úùûü]/g, 'u').replace(/ç/g, 'c');
   }
 
-  function nomeDia(id) { return DIA[id] ? DIA[id].nome : String(id); }
-  function semanaDia(id) { return DIA[id] ? DIA[id].semana : ''; }
+  var MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+  var NOMES_SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  function lerData(id) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(id));
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  function nomeDia(id) {
+    if (DIA[id]) return DIA[id].nome;
+    var d = lerData(id);
+    return d ? d.getDate() + ' ' + MESES_CURTOS[d.getMonth()] : String(id);
+  }
+  function semanaDia(id) {
+    if (DIA[id]) return DIA[id].semana;
+    var d = lerData(id);
+    return d ? NOMES_SEMANA[d.getDay()] : '';
+  }
+  // dias que já não estão na lista DIAS mas ainda têm encomendas
+  function diasOrfaos() {
+    var r = [];
+    for (var k = 0; k < dados.encomendas.length; k++) {
+      var d = dados.encomendas[k].dia;
+      if (!DIA[d] && r.indexOf(d) < 0) r.push(d);
+    }
+    return r.sort();
+  }
+  function todosOsDias() {
+    var r = [];
+    for (var k = 0; k < DIAS.length; k++) r.push(DIAS[k].id);
+    return r.concat(diasOrfaos());
+  }
   function diaCompleto(id) { var s = semanaDia(id); return nomeDia(id) + (s ? ' (' + s + ')' : ''); }
   function nomeEstado(id) { return ESTADO[id] ? ESTADO[id].nome : id; }
 
@@ -688,6 +719,14 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       ? '<b>' + l.length + '</b> ' + (l.length === 1 ? 'encomenda' : 'encomendas') + ' &middot; <b>' + porFazer + '</b> por fazer'
       : 'Ainda não há encomendas registadas') + '</div>';
 
+    var orf = diasOrfaos();
+    if (orf.length) {
+      var nOrf = 0;
+      for (k = 0; k < l.length; k++) { if (!DIA[l[k].dia]) nOrf++; }
+      h += '<div class="dica">Atenção: ' + nOrf + (nOrf === 1 ? ' encomenda está' : ' encomendas estão') +
+        ' marcada' + (nOrf === 1 ? '' : 's') + ' para dias que já não estão na lista (' + esc(orf.map(nomeDia).join(', ')) +
+        '). Continua' + (nOrf === 1 ? '' : 'm') + ' a aparecer em <b>Encomendas</b> e no <b>Inventário</b>.</div>';
+    }
     h += '<div class="menu-botoes">' +
       botaoMenu('nova', '&#x1F4DD;', 'Nova encomenda', true) +
       botaoMenu('lista', '&#x1F4CB;', 'Encomendas', false) +
@@ -748,7 +787,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     var h = '<div class="grelha">';
     for (var k = 0; k < DIAS.length; k++) {
       var d = DIAS[k];
-      h += '<div class="cel4"><div class="chip bloco' + (nova.dia === d.id ? ' ativo' : '') + '" data-a="nova-dia" data-v="' + d.id + '">' +
+      h += '<div class="cel5"><div class="chip bloco' + (nova.dia === d.id ? ' ativo' : '') + '" data-a="nova-dia" data-v="' + d.id + '">' +
         esc(d.nome) + '<small>' + esc(d.semana) + '</small></div></div>';
     }
     return h + '</div>';
@@ -1013,7 +1052,8 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   function renderLista() {
     var h = '<div class="lista-topo"><div class="chips rolar">', k;
     h += chip('lista-dia', 'todos', 'Todos os dias', filtros.dia === 'todos', dados.encomendas.length);
-    for (k = 0; k < DIAS.length; k++) h += chip('lista-dia', DIAS[k].id, DIAS[k].nome, filtros.dia === DIAS[k].id, contarDia(DIAS[k].id));
+    var ids = todosOsDias();
+    for (k = 0; k < ids.length; k++) h += chip('lista-dia', ids[k], nomeDia(ids[k]), filtros.dia === ids[k], contarDia(ids[k]));
     h += '</div><div class="linha-filtros"><div class="chips rolar">';
     h += chip('lista-estado', 'todos', 'Todas', filtros.estado === 'todos');
     for (k = 0; k < ESTADOS.length; k++) h += chip('lista-estado', ESTADOS[k].id, ESTADOS[k].nome, filtros.estado === ESTADOS[k].id);
@@ -1112,7 +1152,8 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     var h = '<div class="inv"><div class="chips rolar">', k, r;
     h += chip('inv-dia', 'todos', 'Todos os dias', filtros.invDia === 'todos');
     h += chip('inv-dia', 'diaadia', 'Dia a dia', filtros.invDia === 'diaadia');
-    for (k = 0; k < DIAS.length; k++) h += chip('inv-dia', DIAS[k].id, DIAS[k].nome, filtros.invDia === DIAS[k].id);
+    var ids = todosOsDias();
+    for (k = 0; k < ids.length; k++) h += chip('inv-dia', ids[k], nomeDia(ids[k]), filtros.invDia === ids[k]);
     h += '</div><div class="chips rolar">' +
       chip('inv-so', '0', 'Todas as encomendas', !filtros.invSo) +
       chip('inv-so', '1', 'Só as que estão por fazer', filtros.invSo) + '</div>';
@@ -1120,11 +1161,11 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     if (filtros.invDia === 'diaadia') {
       // todos os dias, um a seguir ao outro, cada um com as suas quantidades
       var algum = false;
-      for (k = 0; k < DIAS.length; k++) {
-        r = calcInv(DIAS[k].id);
+      for (k = 0; k < ids.length; k++) {
+        r = calcInv(ids[k]);
         if (!r.n) continue;
         algum = true;
-        h += '<div class="inv-dia-titulo"><span>' + esc(diaCompleto(DIAS[k].id)) + '</span><small>' + textoEncs(r.n) + '</small></div>';
+        h += '<div class="inv-dia-titulo"><span>' + esc(diaCompleto(ids[k])) + '</span><small>' + textoEncs(r.n) + '</small></div>';
         h += htmlLinhasInv(r.linhas, false);
       }
       if (!algum) h += '<div class="vazio grande">Não há encomendas com estes filtros.</div>';
