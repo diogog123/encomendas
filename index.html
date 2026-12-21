@@ -106,9 +106,21 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 /* ---------- menu ---------- */
 .menu { max-width: 960px; margin: 0 auto; padding: 14px 24px 30px; }
 .logo-topo { text-align: center; margin: 0 0 4px; }
-.logo-topo img { height: 128px; width: auto; }
+.logo-topo img { height: 112px; width: auto; }
 .dica { background: #fff4c7; border-radius: 14px; padding: 14px 18px; margin-bottom: 14px; font-size: 18px; text-align: center; }
 .menu-resumo { text-align: center; font-size: 20px; color: #6b5646; margin: 4px 0 12px; }
+.menu-stats { display: flex; justify-content: center; margin: 2px -5px 8px; }
+.stat-cel { width: 25%; max-width: 170px; padding: 0 5px; }
+.stat {
+  height: 58px; padding-top: 6px; border-radius: 14px; background: #fff; text-align: center;
+  border-bottom: 4px solid #8a7360; box-shadow: 0 2px 6px rgba(80,50,20,0.08);
+}
+.stat b { display: block; font-size: 24px; line-height: 1.05; }
+.stat span { display: block; font-size: 13px; color: #6b5646; }
+.stat.porfazer { border-bottom-color: #d9822b; } .stat.porfazer b { color: #c0692b; }
+.stat.pronta { border-bottom-color: #2a6fb0; } .stat.pronta b { color: #2a6fb0; }
+.stat.entregue { border-bottom-color: #2f6b4f; } .stat.entregue b { color: #2f6b4f; }
+.stat:active { opacity: 0.6; }
 .menu-botoes { display: flex; flex-wrap: wrap; margin: 0 -10px; }
 .menu-cel { width: 33.333%; padding: 10px; }
 .menu-btn {
@@ -305,7 +317,9 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   #ecra { padding-bottom: env(safe-area-inset-bottom); }
 
   .menu { padding: 10px 12px 30px; }
-  .logo-topo img { height: 104px; }
+  .logo-topo img { height: 96px; }
+  .stat-cel { padding: 0 3px; }
+  .menu-stats { margin: 2px -3px 6px; }
   .dica { font-size: 16px; }
   .menu-resumo { font-size: 17px; margin: 4px 0 10px; }
   .menu-botoes { margin: 0 -6px; }
@@ -389,7 +403,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   'use strict';
 
   /* ======================= CONFIGURAÇÃO ======================= */
-  var VERSAO = '2.1';
+  var VERSAO = '2.2';
   var CHAVE = 'pastelaria-encomendas-v1';
 
   // Dias de levantamento. Para acrescentar um dia, basta juntar uma linha.
@@ -480,7 +494,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   var add = null;           // janela "adicionar produto"
   var detalheId = null;     // encomenda aberta no detalhe
   var aoConfirmar = null;
-  var filtros = { dia: 'todos', estado: 'todos', busca: '', invDia: 'todos', invSo: false };
+  var filtros = { dia: 'todos', estado: 'todos', busca: '', invDia: 'todos', invSo: true };
   var tBusca = null, tAviso = null;
 
   /* ======================= GUARDAR / CARREGAR ======================= */
@@ -715,10 +729,15 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       '<span class="ico">' + ico + '</span><span class="txt">' + txt + '</span></div></div>';
   }
 
+  function caixaStat(estado, n, txt) {
+    return '<div class="stat-cel"><div class="stat ' + estado + '" data-a="menu-estado" data-v="' + estado + '">' +
+      '<b>' + n + '</b><span>' + txt + '</span></div></div>';
+  }
+
   function renderMenu() {
-    var l = dados.encomendas, porFazer = 0, k, h = '<div class="menu">';
+    var l = dados.encomendas, k, h = '<div class="menu">', conta = { porfazer: 0, pronta: 0, entregue: 0 };
     h += '<div class="logo-topo"><img src="' + LOGO + '" alt="Odois - Pão quente e cafetaria"></div>';
-    for (k = 0; k < l.length; k++) { if (l[k].estado === 'porfazer') porFazer++; }
+    for (k = 0; k < l.length; k++) { if (conta[l[k].estado] !== undefined) conta[l[k].estado]++; }
 
     if (window.navigator.standalone === false) {
       h += '<div class="dica">Para usar como app: toca em <b>Partilhar</b> (o quadrado com a seta) ' +
@@ -727,9 +746,16 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       h += '<div class="dica">Para usar como app: no Chrome, toca no menu <b>&#8942;</b> (os três pontos) ' +
         'e depois em <b>Instalar aplicação</b> ou <b>Adicionar ao ecrã principal</b>.</div>';
     }
-    h += '<div class="menu-resumo">' + (l.length
-      ? '<b>' + l.length + '</b> ' + (l.length === 1 ? 'encomenda' : 'encomendas') + ' &middot; <b>' + porFazer + '</b> por fazer'
-      : 'Ainda não há encomendas registadas') + '</div>';
+    if (l.length) {
+      // contadores (tocar num deles abre a lista já filtrada)
+      h += '<div class="menu-stats">' +
+        caixaStat('todos', l.length, l.length === 1 ? 'encomenda' : 'encomendas') +
+        caixaStat('porfazer', conta.porfazer, 'por fazer') +
+        caixaStat('pronta', conta.pronta, conta.pronta === 1 ? 'pronta' : 'prontas') +
+        caixaStat('entregue', conta.entregue, conta.entregue === 1 ? 'entregue' : 'entregues') + '</div>';
+    } else {
+      h += '<div class="menu-resumo">Ainda não há encomendas registadas</div>';
+    }
 
     var orf = diasOrfaos();
     if (orf.length) {
@@ -1167,8 +1193,8 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     var ids = todosOsDias();
     for (k = 0; k < ids.length; k++) h += chip('inv-dia', ids[k], nomeDia(ids[k]), filtros.invDia === ids[k]);
     h += '</div><div class="chips rolar">' +
-      chip('inv-so', '0', 'Todas as encomendas', !filtros.invSo) +
-      chip('inv-so', '1', 'Só as que estão por fazer', filtros.invSo) + '</div>';
+      chip('inv-so', '1', 'Só o que falta fazer', filtros.invSo) +
+      chip('inv-so', '0', 'Tudo (com prontas e entregues)', !filtros.invSo) + '</div>';
 
     if (filtros.invDia === 'diaadia') {
       // todos os dias, um a seguir ao outro, cada um com as suas quantidades
@@ -1180,12 +1206,13 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
         h += '<div class="inv-dia-titulo"><span>' + esc(diaCompleto(ids[k])) + '</span><small>' + textoEncs(r.n) + '</small></div>';
         h += htmlLinhasInv(r.linhas, false);
       }
-      if (!algum) h += '<div class="vazio grande">Não há encomendas com estes filtros.</div>';
+      if (!algum) h += '<div class="vazio grande">' + (filtros.invSo ? 'Não há nada por fazer.' : 'Não há encomendas.') + '</div>';
     } else {
       r = calcInv(filtros.invDia);
       h += '<div class="inv-info">' + (filtros.invDia === 'todos' ? 'Todos os dias' : 'Dia ' + esc(diaCompleto(filtros.invDia))) +
         ' &middot; ' + textoEncs(r.n) + '</div>';
-      if (!r.linhas.length) h += '<div class="vazio grande">Não há produtos encomendados com estes filtros.</div>';
+      if (!r.linhas.length) h += '<div class="vazio grande">' + (filtros.invSo ? 'Não há nada por fazer' : 'Não há produtos encomendados') +
+        (filtros.invDia === 'todos' ? '' : ' neste dia') + '.</div>';
       h += htmlLinhasInv(r.linhas, true);
     }
     $('ecra').innerHTML = h + '</div>';
@@ -1246,6 +1273,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     inv: function () { ir('inv'); },
     ir: function (v) { ir(v); },
     'menu-dia': function (v) { filtros.dia = v; filtros.estado = 'todos'; filtros.busca = ''; ir('lista'); },
+    'menu-estado': function (v) { filtros.dia = 'todos'; filtros.estado = v; filtros.busca = ''; ir('lista'); },
 
     fechar: function () { fecharModal(); },
     'confirmar-sim': function () { var fn = aoConfirmar; fecharModal(); if (fn) fn(); },
