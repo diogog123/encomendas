@@ -110,7 +110,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 .dica { background: #fff4c7; border-radius: 14px; padding: 14px 18px; margin-bottom: 14px; font-size: 18px; text-align: center; }
 .menu-resumo { text-align: center; font-size: 20px; color: #6b5646; margin: 4px 0 12px; }
 .menu-stats { display: flex; justify-content: center; margin: 2px -5px 8px; }
-.stat-cel { width: 25%; max-width: 170px; padding: 0 5px; }
+.stat-cel { width: 20%; max-width: 150px; padding: 0 5px; }
 .stat {
   height: 58px; padding-top: 6px; border-radius: 14px; background: #fff; text-align: center;
   border-bottom: 4px solid #8a7360; box-shadow: 0 2px 6px rgba(80,50,20,0.08);
@@ -118,18 +118,18 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 .stat b { display: block; font-size: 24px; line-height: 1.05; }
 .stat span { display: block; font-size: 13px; color: #6b5646; }
 .stat.porfazer { border-bottom-color: #d9822b; } .stat.porfazer b { color: #c0692b; }
+.stat.pedido { border-bottom-color: #7b4f8f; } .stat.pedido b { color: #7b4f8f; }
 .stat.pronta { border-bottom-color: #2a6fb0; } .stat.pronta b { color: #2a6fb0; }
 .stat.entregue { border-bottom-color: #2f6b4f; } .stat.entregue b { color: #2f6b4f; }
 .stat:active { opacity: 0.6; }
 .menu-botoes { display: flex; flex-wrap: wrap; margin: 0 -10px; }
-.menu-cel { width: 25%; padding: 8px; }
+.menu-cel { width: 33.333%; padding: 10px; }
 .menu-btn {
   display: flex; flex-direction: column; justify-content: center; align-items: center;
   height: 180px; border-radius: 22px; background: #fff; box-shadow: 0 3px 10px rgba(80,50,20,0.13); text-align: center;
 }
 .menu-btn .ico { font-size: 62px; line-height: 1; margin-bottom: 14px; }
-.menu-btn .txt { font-size: 23px; font-weight: bold; }
-@media (max-width: 900px) and (min-width: 700px) { .menu-btn .txt { font-size: 20px; } .menu-btn .ico { font-size: 52px; } }
+.menu-btn .txt { font-size: 24px; font-weight: bold; }
 .menu-btn.principal { background: #7a1f1f; color: #fff; }
 .dias-resumo { display: flex; flex-wrap: wrap; margin: 0 -6px; }
 .dia-cel { width: 20%; padding: 6px; }
@@ -200,6 +200,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 .seg > * { flex: 1; margin: 0 4px; }
 .seg .btn.ativo { background: #7a1f1f; color: #fff; }
 .seg .btn.ativo.porfazer { background: #d9822b; }
+.seg .btn.ativo.pedido { background: #7b4f8f; }
 .seg .btn.ativo.pronta { background: #2a6fb0; }
 .seg .btn.ativo.entregue { background: #2f6b4f; }
 .det-itens { font-size: 19px; line-height: 1.55; margin-top: 6px; }
@@ -241,6 +242,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   height: 100%; background: #fff; border-radius: 16px; padding: 14px 16px;
   border-left: 8px solid #d9822b; box-shadow: 0 2px 6px rgba(80,50,20,0.10);
 }
+.cartao.pedido { border-left-color: #7b4f8f; }
 .cartao.pronta { border-left-color: #2a6fb0; }
 .cartao.entregue { border-left-color: #2f6b4f; opacity: 0.7; }
 .c-topo { display: flex; align-items: center; }
@@ -250,6 +252,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   margin-left: 8px; padding: 5px 10px; border-radius: 12px; background: #d9822b; color: #fff;
   font-size: 13px; font-weight: bold; text-transform: uppercase; white-space: nowrap;
 }
+.estado.pedido { background: #7b4f8f; }
 .estado.pronta { background: #2a6fb0; }
 .estado.entregue { background: #2f6b4f; }
 .c-sub { font-size: 16px; color: #8a7360; margin: 4px 0 8px; }
@@ -267,6 +270,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 }
 .inv-nome { flex: 1; font-size: 20px; font-weight: bold; }
 .inv-det { font-size: 16px; font-weight: normal; color: #8a7360; margin-top: 3px; }
+.f-info { font-size: 15px; color: #8a7360; margin: 8px 4px 0; }
 .inv-dia-titulo {
   display: flex; align-items: baseline; justify-content: space-between;
   margin: 22px 0 10px; padding: 10px 16px; border-radius: 12px;
@@ -299,21 +303,6 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 }
 #faixa .btn { margin-left: 14px; }
 
-/* ---------- pasteleiros ---------- */
-.cel2 { width: 50%; padding: 4px; }
-.chip.past-chip { font-size: 21px; padding: 15px 4px; }
-.past-topo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-.past-topo .chips { margin-right: 10px; }
-.past-topo .btn { margin: 4px 0; }
-.c-dia { margin-left: 8px; font-size: 16px; font-weight: bold; color: #8a7360; white-space: nowrap; }
-.f-info { font-size: 16px; color: #8a7360; margin: 6px 4px 2px; line-height: 1.35; }
-.f-num { margin-left: 12px; font-size: 22px; font-weight: bold; color: #c0692b; white-space: nowrap; }
-.f-num.ok { color: #2f6b4f; font-size: 26px; }
-.f-num.mais { color: #2a6fb0; font-size: 18px; }
-.f-certo { opacity: 0.75; }
-.f-tudo { margin: 4px 0 8px; padding: 12px 16px; border-radius: 12px; background: #e3f0e8; color: #2f6b4f; font-size: 18px; font-weight: bold; }
-.f-casa { margin: 6px 0 4px; padding: 10px 14px; border-radius: 12px; background: #efe4d4; color: #6b5646; font-size: 15px; line-height: 1.45; }
-
 /* ======================= TELEMÓVEL (ecrãs estreitos) ======================= */
 .nova-movel { padding: 0 14px 120px; }
 .nova-movel .cel3 { width: 33.333%; }
@@ -334,7 +323,11 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 
   .menu { padding: 10px 12px 30px; }
   .logo-topo img { height: 96px; }
-  .stat-cel { padding: 0 3px; }
+  .stat-cel { padding: 0 2px; }
+  .stat span { font-size: 11px; }
+  .stat b { font-size: 21px; }
+  .seg.estados { flex-wrap: wrap; }
+  .seg.estados > * { flex: 1 1 40%; margin: 4px; }
   .menu-stats { margin: 2px -3px 6px; }
   .dica { font-size: 16px; }
   .menu-resumo { font-size: 17px; margin: 4px 0 10px; }
@@ -392,9 +385,6 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   .bk-botoes > * { margin: 8px 0 0; }
 
   #aviso { left: 12px; right: 12px; width: auto; margin-left: 0; bottom: 96px; font-size: 16px; }
-  .past-topo { display: block; }
-  .past-topo .btn { display: block; width: 100%; margin: 6px 0 2px; }
-  .f-num { font-size: 18px; }
 }
 @media (max-width: 499px) {
   .nova-movel .cel3 { width: 50%; }
@@ -422,7 +412,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   'use strict';
 
   /* ======================= CONFIGURAÇÃO ======================= */
-  var VERSAO = '2.3';
+  var VERSAO = '2.4';
   var CHAVE = 'pastelaria-encomendas-v1';
 
   // Dias de levantamento. Para acrescentar um dia, basta juntar uma linha.
@@ -493,14 +483,9 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 
   var ESTADOS = [
     { id: 'porfazer', nome: 'Por fazer' },
+    { id: 'pedido', nome: 'Pedido' },
     { id: 'pronta', nome: 'Pronta' },
     { id: 'entregue', nome: 'Entregue' }
-  ];
-
-  // Pasteleiros a quem se encomenda (para acrescentar outro, basta juntar uma linha)
-  var PASTELEIROS = [
-    { id: 'rui', nome: 'Rui', cor: '#2a6fb0' },
-    { id: 'pinheiro', nome: 'Pinheiro', cor: '#9a6a32' }
   ];
 
   /* ======================= ÍNDICES ======================= */
@@ -510,8 +495,6 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   for (i = 0; i < CATEGORIAS.length; i++) { CAT[CATEGORIAS[i].id] = CATEGORIAS[i]; }
   for (i = 0; i < DIAS.length; i++) { DIA[DIAS[i].id] = DIAS[i]; DIA_IDX[DIAS[i].id] = i; }
   for (i = 0; i < ESTADOS.length; i++) { ESTADO[ESTADOS[i].id] = ESTADOS[i]; }
-  var PAST = {}, PAST_IDX = {};
-  for (i = 0; i < PASTELEIROS.length; i++) { PAST[PASTELEIROS[i].id] = PASTELEIROS[i]; PAST_IDX[PASTELEIROS[i].id] = i; }
 
   /* ======================= ESTADO DA APP ======================= */
   var dados = carregar();
@@ -520,21 +503,19 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   var novaAlterada = false;
   var add = null;           // janela "adicionar produto"
   var detalheId = null;     // encomenda aberta no detalhe
-  var detalhePedId = null;  // pedido ao pasteleiro aberto no detalhe
-  var ultimoGuardado = 'enc';
   var aoConfirmar = null;
-  var filtros = { dia: 'todos', estado: 'todos', busca: '', invDia: 'todos', invSo: true, pDia: 'todos', pVista: 'pedidos' };
+  var filtros = { dia: 'todos', estado: 'todos', busca: '', invDia: 'todos', invSo: true };
   var tBusca = null, tAviso = null;
 
   /* ======================= GUARDAR / CARREGAR ======================= */
-  function vazio() { return { v: 1, seq: 0, encomendas: [], pedidos: [] }; }
+  function vazio() { return { v: 1, seq: 0, encomendas: [] }; }
 
   function carregar() {
     try {
       var t = window.localStorage.getItem(CHAVE);
       if (t) {
         var d = JSON.parse(t);
-        if (d && d.encomendas && typeof d.encomendas.length === 'number') { if (!d.pedidos) d.pedidos = []; return d; }
+        if (d && d.encomendas && typeof d.encomendas.length === 'number') return d;
       }
     } catch (e) { /* nada */ }
     return vazio();
@@ -700,7 +681,6 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     $('modal').innerHTML = '';
     add = null;
     detalheId = null;
-    detalhePedId = null;
     aoConfirmar = null;
   }
 
@@ -722,14 +702,13 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   }
 
   /* ======================= NAVEGAÇÃO ======================= */
-  var TITULOS = { menu: 'Encomendas de Natal', lista: 'Encomendas', inv: 'Inventário', backup: 'Cópia de segurança', past: 'Pasteleiros' };
+  var TITULOS = { menu: 'Encomendas de Natal', lista: 'Encomendas', inv: 'Inventário', backup: 'Cópia de segurança' };
 
   function ecraEstreito() { return (window.innerWidth || document.documentElement.clientWidth) < 700; }
 
   function ir(nome) {
     ecra = nome;
     $('topo-voltar').className = nome === 'menu' ? 'escondido' : '';
-    $('topo-voltar').innerHTML = (nome === 'nova' && nova && nova.tipo === 'pedido') ? '&lsaquo; Voltar' : '&lsaquo; Menu';
     $('topo').className = nome === 'menu' ? 'sem-voltar' : '';
     render();
     $('ecra').scrollTop = 0;
@@ -737,15 +716,13 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 
   function render() {
     var t = TITULOS[ecra];
-    if (ecra === 'nova' && nova && nova.tipo === 'pedido') t = nova.id ? 'Editar pedido' : (ecraEstreito() ? 'Novo pedido' : 'Novo pedido ao pasteleiro');
-    else if (ecra === 'nova') t = (nova && nova.id) ? (ecraEstreito() ? 'Editar Nº ' : 'Editar encomenda Nº ') + nova.num : 'Nova encomenda';
+    if (ecra === 'nova') t = (nova && nova.id) ? (ecraEstreito() ? 'Editar Nº ' : 'Editar encomenda Nº ') + nova.num : 'Nova encomenda';
     $('topo-titulo').innerHTML = esc(t);
     if (ecra === 'menu') renderMenu();
     else if (ecra === 'nova') renderNova();
     else if (ecra === 'lista') renderLista();
     else if (ecra === 'inv') renderInv();
     else if (ecra === 'backup') renderBackup();
-    else if (ecra === 'past') renderPast();
   }
 
   // volta a desenhar o ecrã atual sem perder a posição do scroll
@@ -768,7 +745,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   }
 
   function renderMenu() {
-    var l = dados.encomendas, k, h = '<div class="menu">', conta = { porfazer: 0, pronta: 0, entregue: 0 };
+    var l = dados.encomendas, k, h = '<div class="menu">', conta = { porfazer: 0, pedido: 0, pronta: 0, entregue: 0 };
     h += '<div class="logo-topo"><img src="' + LOGO + '" alt="Odois - Pão quente e cafetaria"></div>';
     for (k = 0; k < l.length; k++) { if (conta[l[k].estado] !== undefined) conta[l[k].estado]++; }
 
@@ -782,8 +759,9 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     if (l.length) {
       // contadores (tocar num deles abre a lista já filtrada)
       h += '<div class="menu-stats">' +
-        caixaStat('todos', l.length, l.length === 1 ? 'encomenda' : 'encomendas') +
+        caixaStat('todos', l.length, ecraEstreito() ? 'total' : (l.length === 1 ? 'encomenda' : 'encomendas')) +
         caixaStat('porfazer', conta.porfazer, 'por fazer') +
+        caixaStat('pedido', conta.pedido, conta.pedido === 1 ? 'pedida' : 'pedidas') +
         caixaStat('pronta', conta.pronta, conta.pronta === 1 ? 'pronta' : 'prontas') +
         caixaStat('entregue', conta.entregue, conta.entregue === 1 ? 'entregue' : 'entregues') + '</div>';
     } else {
@@ -801,8 +779,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     h += '<div class="menu-botoes">' +
       botaoMenu('nova', '&#x1F4DD;', 'Nova encomenda', true) +
       botaoMenu('lista', '&#x1F4CB;', 'Encomendas', false) +
-      botaoMenu('inv', '&#x1F4E6;', 'Inventário', false) +
-      botaoMenu('past', '&#x1F69A;', 'Pasteleiros', false) + '</div>';
+      botaoMenu('inv', '&#x1F4E6;', 'Inventário', false) + '</div>';
 
     h += '<div class="sec-titulo centro">Encomendas por dia</div><div class="dias-resumo">';
     for (k = 0; k < DIAS.length; k++) {
@@ -830,27 +807,6 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     }
     novaAlterada = false;
     ir('nova');
-  }
-
-  // pedido ao pasteleiro: usa o mesmo ecrã da nova encomenda, com pasteleiro em vez de cliente
-  function abrirPedidoForm(pd) {
-    if (pd) {
-      nova = { tipo: 'pedido', id: pd.id, past: pd.past, dia: pd.dia, notas: pd.notas || '', itens: copiarItens(pd.itens) };
-    } else {
-      nova = { tipo: 'pedido', id: null, past: null, dia: (filtros.pDia !== 'todos' && DIA[filtros.pDia]) ? filtros.pDia : null, notas: '', itens: [] };
-    }
-    novaAlterada = false;
-    ir('nova');
-  }
-
-  function htmlPastNova() {
-    var h = '<div class="grelha">';
-    for (var k = 0; k < PASTELEIROS.length; k++) {
-      var P = PASTELEIROS[k];
-      h += '<div class="cel2"><div class="chip bloco past-chip' + (nova.past === P.id ? ' ativo' : '') + '" data-a="nova-past" data-v="' + P.id + '">' +
-        esc(P.nome) + '</div></div>';
-    }
-    return h + '</div>';
   }
 
   function contarNoPedido(pid) {
@@ -902,10 +858,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 
   function renderNova() {
     novaEstreita = ecraEstreito();
-    var cliente = nova.tipo === 'pedido'
-      ? '<label class="rot">Pasteleiro</label><div id="nova-past">' + htmlPastNova() + '</div>' +
-        '<label class="rot">Dia de entrega</label><div id="nova-dias">' + htmlDiasNova() + '</div>'
-      : '<label class="rot">Nome do cliente</label>' +
+    var cliente = '<label class="rot">Nome do cliente</label>' +
       '<input type="text" id="f-nome" data-campo="nome" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" value="' + esc(nova.nome) + '">' +
       '<label class="rot">Telefone <small>(opcional)</small></label>' +
       '<input type="tel" data-campo="tel" autocomplete="off" value="' + esc(nova.tel) + '">' +
@@ -914,7 +867,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       '<label class="rot">Notas <small>(opcional)</small></label>' +
       '<textarea data-campo="notas" rows="3">' + esc(nova.notas) + '</textarea>';
     var guardar = '<button class="btn verde" data-a="guardar">' +
-      (novaEstreita ? 'Guardar' : (nova.tipo === 'pedido' ? 'Guardar pedido' : (nova.id ? 'Guardar alterações' : 'Guardar encomenda'))) + '</button>';
+      (novaEstreita ? 'Guardar' : (nova.id ? 'Guardar alterações' : 'Guardar encomenda')) + '</button>';
     var h;
     if (novaEstreita) {
       // telemóvel: tudo numa coluna, com os botões fixos em baixo
@@ -948,7 +901,6 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 
   function guardarNova() {
     lerCampos();
-    if (nova.tipo === 'pedido') { guardarPedido(); return; }
     var faltas = [];
     if (!apara(nova.nome)) faltas.push('o nome do cliente');
     if (!nova.dia) faltas.push('o dia de levantamento');
@@ -973,7 +925,6 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     guardar();
     novaAlterada = false;
     nova = null;
-    ultimoGuardado = 'enc';
 
     var h = '<div class="m-titulo ok">&#10003; Encomenda Nº ' + enc.num + (editada ? ' atualizada' : ' guardada') + '</div>';
     h += '<div class="m-info"><b>' + esc(enc.nome) + '</b> &middot; ' + esc(diaCompleto(enc.dia)) + '</div>';
@@ -984,236 +935,6 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       '<button class="btn" data-a="pos-lista">Ver encomendas</button>' +
       '<button class="btn verde" data-a="pos-nova">Nova encomenda</button></div>';
     abrirModal(h);
-  }
-
-  /* ======================= PEDIDOS AOS PASTELEIROS ======================= */
-  function nomePast(id) { return PAST[id] ? PAST[id].nome : String(id); }
-  function corPast(id) { return PAST[id] ? PAST[id].cor : '#999'; }
-
-  function acharPed(id) {
-    for (var k = 0; k < dados.pedidos.length; k++) { if (dados.pedidos[k].id === id) return dados.pedidos[k]; }
-    return null;
-  }
-
-  function tirarPed(id) {
-    for (var k = 0; k < dados.pedidos.length; k++) {
-      if (dados.pedidos[k].id === id) { dados.pedidos.splice(k, 1); return; }
-    }
-  }
-
-  function ordenarPed(a, b) {
-    var da = DIA_IDX[a.dia], db = DIA_IDX[b.dia];
-    if (da === undefined) da = 999;
-    if (db === undefined) db = 999;
-    if (da !== db) return da - db;
-    return (PAST_IDX[a.past] || 0) - (PAST_IDX[b.past] || 0);
-  }
-
-  function juntarItens(destino, origem) {
-    for (var k = 0; k < origem.length; k++) {
-      var it = origem[k], ja = false;
-      for (var j = 0; j < destino.length; j++) {
-        var o = destino[j];
-        if (o.p === it.p && (o.v || null) === (it.v || null) && o.m === it.m && o.kg === it.kg) { o.q += it.q; ja = true; break; }
-      }
-      if (!ja) destino.push({ p: it.p, v: it.v || null, m: it.m, kg: it.m === 'kg' ? it.kg : null, q: it.q });
-    }
-  }
-
-  function guardarPedido() {
-    var faltas = [];
-    if (!nova.past) faltas.push('o pasteleiro');
-    if (!nova.dia) faltas.push('o dia de entrega');
-    if (!nova.itens.length) faltas.push('pelo menos um produto');
-    if (faltas.length) {
-      var txt = faltas.length === 1 ? faltas[0] : faltas.slice(0, -1).join(', ') + ' e ' + faltas[faltas.length - 1];
-      mensagem('Falta preencher', 'Falta ' + txt + '.');
-      return;
-    }
-    var agora = new Date().getTime(), pd = nova.id ? acharPed(nova.id) : null, outro = null, k;
-    // só há um pedido por pasteleiro e por dia: se já existir, junta tudo nesse
-    for (k = 0; k < dados.pedidos.length; k++) {
-      var o = dados.pedidos[k];
-      if (o.past === nova.past && o.dia === nova.dia && (!pd || o.id !== pd.id)) { outro = o; break; }
-    }
-    var juntado = false, notas = apara(nova.notas);
-    if (outro) {
-      juntarItens(outro.itens, nova.itens);
-      if (notas && (outro.notas || '').indexOf(notas) < 0) outro.notas = outro.notas ? outro.notas + '\n' + notas : notas;
-      outro.alterada = agora;
-      if (pd) tirarPed(pd.id);
-      pd = outro;
-      juntado = true;
-    } else {
-      if (!pd) {
-        pd = { id: 'p' + agora + Math.floor(Math.random() * 1000), criada: agora };
-        dados.pedidos.push(pd);
-      }
-      pd.past = nova.past;
-      pd.dia = nova.dia;
-      pd.notas = notas;
-      pd.itens = copiarItens(nova.itens);
-      pd.alterada = agora;
-    }
-    guardar();
-    novaAlterada = false;
-    nova = null;
-    ultimoGuardado = 'pedido';
-
-    var h = '<div class="m-titulo ok">&#10003; Pedido ao ' + esc(nomePast(pd.past)) + ' guardado</div>';
-    h += '<div class="m-info"><b>' + esc(nomePast(pd.past)) + '</b> &middot; entrega ' + esc(diaCompleto(pd.dia)) + '</div>';
-    if (juntado) h += '<div class="m-pequeno">Já havia um pedido ao ' + esc(nomePast(pd.past)) + ' para este dia, por isso juntei tudo nesse pedido.</div>';
-    h += '<div class="det-itens">';
-    for (k = 0; k < pd.itens.length; k++) h += '<div>' + htmlItem(pd.itens[k]) + '</div>';
-    h += '</div><div class="m-botoes"><button class="btn" data-a="pos-menu">Menu</button>' +
-      '<button class="btn" data-a="pos-past">Ver pedidos</button>' +
-      '<button class="btn verde" data-a="pos-ped-novo">Novo pedido</button></div>';
-    abrirModal(h);
-  }
-
-  function abrirPed(id) {
-    var pd = acharPed(id), k;
-    if (!pd) return;
-    var h = '<div class="m-titulo" style="color:' + corPast(pd.past) + '">Pedido ao ' + esc(nomePast(pd.past)) + '</div>';
-    h += '<div class="m-info">Entrega ' + esc(diaCompleto(pd.dia)) + '</div>';
-    h += '<div class="m-sec">Produtos</div><div class="det-itens">';
-    for (k = 0; k < pd.itens.length; k++) h += '<div>' + htmlItem(pd.itens[k]) + '</div>';
-    h += '</div>';
-    if (pd.notas) h += '<div class="m-sec">Notas</div><div class="notas">' + esc(pd.notas) + '</div>';
-    if (pd.alterada) h += '<div class="m-pequeno">Última alteração a ' + dataHora(pd.alterada) + '</div>';
-    h += '<div class="m-botoes"><button class="btn verm-claro" data-a="apagar-ped">Apagar</button>' +
-      '<button class="btn" data-a="editar-ped">Editar</button>' +
-      '<button class="btn verde" data-a="fechar">Fechar</button></div>';
-    abrirModal(h);
-    detalhePedId = id;
-  }
-
-  function htmlCartaoPed(pd) {
-    var h = '<div class="cart-cel"><div class="cartao" style="border-left-color:' + corPast(pd.past) + '" data-a="abrir-ped" data-v="' + pd.id + '">';
-    h += '<div class="c-topo"><span class="c-nome" style="color:' + corPast(pd.past) + '">' + esc(nomePast(pd.past)) + '</span>' +
-      '<span class="c-dia">' + esc(diaCompleto(pd.dia)) + '</span></div>';
-    h += '<div class="c-itens">';
-    for (var k = 0; k < pd.itens.length; k++) h += (k ? '<br>' : '') + htmlItem(pd.itens[k]);
-    h += '</div>';
-    if (pd.notas) h += '<div class="c-notas">Notas: ' + esc(pd.notas) + '</div>';
-    return h + '</div></div>';
-  }
-
-  // ---------- comparar encomendas dos clientes com o que foi pedido aos pasteleiros ----------
-  function chaveTam(it) { return it.p + '|' + (it.v || '') + '|' + it.m + '|' + (it.m === 'kg' ? String(it.kg) : ''); }
-
-  function compararDia(dia) {
-    var mapa = {}, chaves = [];
-    function linha(it) {
-      var ch = chaveTam(it);
-      if (!mapa[ch]) { mapa[ch] = { p: it.p, v: it.v || null, m: it.m, kg: it.m === 'kg' ? it.kg : null, cli: 0, ped: 0, por: {} }; chaves.push(ch); }
-      return mapa[ch];
-    }
-    dados.encomendas.forEach(function (e) {
-      if (e.dia !== dia) return;
-      e.itens.forEach(function (it) { linha(it).cli += it.q; });
-    });
-    dados.pedidos.forEach(function (pd) {
-      if (pd.dia !== dia) return;
-      pd.itens.forEach(function (it) { var r = linha(it); r.ped += it.q; r.por[pd.past] = (r.por[pd.past] || 0) + it.q; });
-    });
-    var l = chaves.map(function (c) { return mapa[c]; });
-    l.sort(function (a, b) {
-      var ia = PROD_IDX[a.p], ib = PROD_IDX[b.p];
-      if (ia === undefined) ia = 999;
-      if (ib === undefined) ib = 999;
-      if (ia !== ib) return ia - ib;
-      if (varIdx(a) !== varIdx(b)) return varIdx(a) - varIdx(b);
-      if (a.m !== b.m) return a.m === 'kg' ? -1 : 1;
-      return (b.kg || 0) - (a.kg || 0);
-    });
-    return l;
-  }
-
-  // produtos que já foram pedidos a algum pasteleiro (em qualquer dia)
-  function produtosDePasteleiro() {
-    var r = {};
-    dados.pedidos.forEach(function (pd) { pd.itens.forEach(function (it) { r[it.p] = true; }); });
-    return r;
-  }
-
-  function nomeTam(r) { return nomeItem({ p: r.p, v: r.v }) + (r.m === 'kg' ? ' <span class="peso">' + num(r.kg) + ' kg</span>' : ' <small>(à unidade)</small>'); }
-
-  function textoPor(r) {
-    var partes = [];
-    for (var k = 0; k < PASTELEIROS.length; k++) {
-      var id = PASTELEIROS[k].id;
-      if (r.por[id]) partes.push(esc(PASTELEIROS[k].nome) + ' ' + r.por[id]);
-    }
-    return partes.length ? ' (' + partes.join(', ') + ')' : '';
-  }
-
-  function htmlFaltaDia(dia) {
-    var l = compararDia(dia), dePast = produtosDePasteleiro(), falta = [], certo = [], amais = [], casa = [], h = '';
-    l.forEach(function (r) {
-      if (r.ped === 0 && !dePast[r.p]) { casa.push(r); return; }
-      var d = r.cli - r.ped;
-      if (d > 0) falta.push(r); else if (d < 0) amais.push(r); else certo.push(r);
-    });
-    if (!l.length) return '';
-    if (!falta.length && (certo.length || amais.length)) h += '<div class="f-tudo">&#10003; Está tudo pedido para este dia.</div>';
-    falta.forEach(function (r) {
-      h += '<div class="inv-linha" style="border-left-color:#d9822b"><div class="inv-nome">' + nomeTam(r) +
-        '<div class="inv-det">Clientes: ' + r.cli + ' &middot; Já pedido: ' + r.ped + textoPor(r) + '</div></div>' +
-        '<div class="f-num">Falta ' + (r.cli - r.ped) + '</div></div>';
-    });
-    amais.forEach(function (r) {
-      h += '<div class="inv-linha" style="border-left-color:#2a6fb0"><div class="inv-nome">' + nomeTam(r) +
-        '<div class="inv-det">Clientes: ' + r.cli + ' &middot; Pedido: ' + r.ped + textoPor(r) + '</div></div>' +
-        '<div class="f-num mais">+' + (r.ped - r.cli) + ' a mais</div></div>';
-    });
-    certo.forEach(function (r) {
-      h += '<div class="inv-linha f-certo" style="border-left-color:#2f6b4f"><div class="inv-nome">' + nomeTam(r) +
-        '<div class="inv-det">Clientes: ' + r.cli + ' &middot; Pedido: ' + r.ped + textoPor(r) + '</div></div>' +
-        '<div class="f-num ok">&#10003;</div></div>';
-    });
-    if (casa.length) {
-      h += '<div class="f-casa"><b>Não pedidos a nenhum pasteleiro</b> (se forem feitos na casa, ignora): ' +
-        casa.map(function (r) { return nomeItem({ p: r.p, v: r.v }) + (r.m === 'kg' ? ' ' + num(r.kg) + ' kg' : '') + ' &times; ' + r.cli; }).join(' &middot; ') + '</div>';
-    }
-    return h;
-  }
-
-  function renderPast() {
-    var h = '<div class="lista-topo"><div class="past-topo"><div class="chips rolar">' +
-      chip('p-vista', 'pedidos', 'Pedidos feitos', filtros.pVista === 'pedidos', dados.pedidos.length) +
-      chip('p-vista', 'falta', 'O que falta pedir', filtros.pVista === 'falta') + '</div>' +
-      '<button class="btn verde pequeno" data-a="novo-ped">+ Novo pedido</button></div>';
-    var ids = todosOsDias(), k;
-    h += '<div class="chips rolar">' + chip('p-dia', 'todos', 'Todos os dias', filtros.pDia === 'todos');
-    for (k = 0; k < ids.length; k++) h += chip('p-dia', ids[k], nomeDia(ids[k]), filtros.pDia === ids[k]);
-    h += '</div></div>';
-
-    if (filtros.pVista === 'pedidos') {
-      var l = dados.pedidos.filter(function (pd) { return filtros.pDia === 'todos' || pd.dia === filtros.pDia; });
-      l.sort(ordenarPed);
-      if (!l.length) {
-        h += '<div class="vazio grande">Ainda não há pedidos aos pasteleiros' + (filtros.pDia === 'todos' ? '' : ' para este dia') +
-          '.<br>Toca em <b>+ Novo pedido</b>.</div>';
-      } else {
-        h += '<div class="cartoes">';
-        for (k = 0; k < l.length; k++) h += htmlCartaoPed(l[k]);
-        h += '</div>';
-      }
-    } else {
-      h += '<div class="inv"><div class="f-info">Compara as encomendas dos clientes com o que já foi pedido aos pasteleiros, dia a dia ' +
-        '(conta todas as encomendas, incluindo as prontas e entregues).</div>';
-      var dias = filtros.pDia === 'todos' ? ids : [filtros.pDia], algum = false;
-      for (k = 0; k < dias.length; k++) {
-        var bloco = htmlFaltaDia(dias[k]);
-        if (!bloco) continue;
-        algum = true;
-        h += '<div class="inv-dia-titulo"><span>' + esc(diaCompleto(dias[k])) + '</span></div>' + bloco;
-      }
-      if (!algum) h += '<div class="vazio grande">Não há encomendas nem pedidos' + (filtros.pDia === 'todos' ? '' : ' para este dia') + '.</div>';
-      h += '</div>';
-    }
-    $('ecra').innerHTML = h;
   }
 
   /* ---------- janela "adicionar produto" ---------- */
@@ -1400,7 +1121,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     for (k = 0; k < e.itens.length; k++) h += '<div>' + htmlItem(e.itens[k]) + '</div>';
     h += '</div>';
     if (e.notas) h += '<div class="m-sec">Notas</div><div class="notas">' + esc(e.notas) + '</div>';
-    h += '<div class="m-sec">Estado</div><div class="seg">';
+    h += '<div class="m-sec">Estado</div><div class="seg estados">';
     for (k = 0; k < ESTADOS.length; k++) {
       var es = ESTADOS[k];
       h += '<div class="btn ' + es.id + (e.estado === es.id ? ' ativo' : '') + '" data-a="estado" data-v="' + es.id + '">' + esc(es.nome) + '</div>';
@@ -1484,7 +1205,8 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     for (k = 0; k < ids.length; k++) h += chip('inv-dia', ids[k], nomeDia(ids[k]), filtros.invDia === ids[k]);
     h += '</div><div class="chips rolar">' +
       chip('inv-so', '1', 'Só o que falta fazer', filtros.invSo) +
-      chip('inv-so', '0', 'Tudo (com prontas e entregues)', !filtros.invSo) + '</div>';
+      chip('inv-so', '0', 'Tudo (com pedidas, prontas e entregues)', !filtros.invSo) + '</div>';
+    if (filtros.invSo) h += '<div class="f-info">Não conta as encomendas marcadas como <b>Pedido</b>, <b>Pronta</b> ou <b>Entregue</b>.</div>';
 
     if (filtros.invDia === 'diaadia') {
       // todos os dias, um a seguir ao outro, cada um com as suas quantidades
@@ -1521,16 +1243,6 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       e.itens.forEach(function (it) { linhas.push('    ' + textoItem(it)); });
       if (e.notas) linhas.push('    Notas: ' + e.notas);
     });
-    var peds = dados.pedidos.slice().sort(ordenarPed);
-    if (peds.length) {
-      linhas.push(''); linhas.push(''); linhas.push('########## PEDIDOS AOS PASTELEIROS ##########');
-      peds.forEach(function (pd) {
-        linhas.push('');
-        linhas.push(nomePast(pd.past) + ' - entrega ' + diaCompleto(pd.dia));
-        pd.itens.forEach(function (it) { linhas.push('    ' + textoItem(it)); });
-        if (pd.notas) linhas.push('    Notas: ' + pd.notas);
-      });
-    }
     return 'Encomendas de Natal - ' + dataHora(new Date().getTime()) + '\n' + linhas.join('\n');
   }
 
@@ -1557,36 +1269,17 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   /* ======================= AÇÕES (toques) ======================= */
   var acoes = {
     voltar: function () {
-      var destino = 'menu';
       if (ecra === 'nova') {
         lerCampos();
-        var ePedido = nova && nova.tipo === 'pedido';
-        if (ePedido) destino = 'past';
         if (novaAlterada) {
-          confirmar('Sair sem guardar?', ePedido ? 'O que escreveste neste pedido vai perder-se.' : 'O que escreveste nesta encomenda vai perder-se.',
-            'Sair sem guardar', 'verm', function () { nova = null; novaAlterada = false; ir(destino); });
+          confirmar('Sair sem guardar?', 'O que escreveste nesta encomenda vai perder-se.', 'Sair sem guardar', 'verm',
+            function () { nova = null; novaAlterada = false; ir('menu'); });
           return;
         }
         nova = null;
       }
-      ir(destino);
+      ir('menu');
     },
-    past: function () { ir('past'); },
-    'novo-ped': function () { abrirPedidoForm(null); },
-    'nova-past': function (v) { nova.past = v; novaAlterada = true; $('nova-past').innerHTML = htmlPastNova(); },
-    'p-vista': function (v) { filtros.pVista = v; atualizarEcra(); },
-    'p-dia': function (v) { filtros.pDia = v; atualizarEcra(); },
-    'abrir-ped': function (v) { abrirPed(v); },
-    'editar-ped': function () { var pd = acharPed(detalhePedId); fecharModal(); if (pd) abrirPedidoForm(pd); },
-    'apagar-ped': function () {
-      var pd = acharPed(detalhePedId);
-      if (!pd) return;
-      var id = pd.id;
-      confirmar('Apagar o pedido ao ' + nomePast(pd.past) + '?', 'O pedido de ' + diaCompleto(pd.dia) + ' vai ser apagado. Isto não se pode desfazer.',
-        'Apagar', 'verm', function () { tirarPed(id); guardar(); aviso('Pedido apagado'); atualizarEcra(); });
-    },
-    'pos-past': function () { fecharModal(); ir('past'); },
-    'pos-ped-novo': function () { fecharModal(); abrirPedidoForm(null); },
     nova: function () { abrirNova(null); },
     lista: function () { ir('lista'); },
     inv: function () { ir('inv'); },
@@ -1679,7 +1372,6 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       confirmar('Restaurar a cópia?', 'As ' + dados.encomendas.length + ' encomendas que estão agora no iPad vão ser substituídas pelas ' +
         d.encomendas.length + ' da cópia.', 'Restaurar', 'verde', function () {
           d.seq = Math.max(typeof d.seq === 'number' ? d.seq : 0, maiorNum(d.encomendas));
-          if (!d.pedidos) d.pedidos = [];
           dados = d;
           guardar();
           aviso('Cópia restaurada');
@@ -1691,8 +1383,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
         mensagem('Confirmação', 'Para apagar tudo, escreve APAGAR na caixa.');
         return;
       }
-      confirmar('Apagar TODAS as encomendas?', 'Vão ser apagadas ' + dados.encomendas.length + ' encomendas e ' + dados.pedidos.length +
-        ' pedidos aos pasteleiros. Isto não se pode desfazer.',
+      confirmar('Apagar TODAS as encomendas?', 'Vão ser apagadas ' + dados.encomendas.length + ' encomendas. Isto não se pode desfazer.',
         'Apagar tudo', 'verm', function () { dados = vazio(); guardar(); aviso('Todas as encomendas foram apagadas'); ir('menu'); });
     },
 
@@ -1747,7 +1438,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     if ($('modal-fundo').className !== 'escondido') {
       if (add && add.tec) { add.tec = null; add.buf = ''; renderAdd(); return; }
       fecharModal();
-      if (ecra === 'nova' && !nova) ir(ultimoGuardado === 'pedido' ? 'past' : 'menu');
+      if (ecra === 'nova' && !nova) ir('menu');
       return;
     }
     if (ecra !== 'menu') acoes.voltar();
