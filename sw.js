@@ -1,7 +1,7 @@
 /* Service worker: deixa a app abrir sem internet no Android e nos iPhones/iPads recentes.
    (O iPad com iOS 9 não usa isto; usa o app.appcache.)
    Sempre que mudares a app, muda também a VERSAO aqui. */
-var VERSAO = 'encomendas-2.7';
+var VERSAO = 'encomendas-2.8';
 var FICHEIROS = ['./', 'index.html', 'manifest.json', 'icone-192.png', 'icone-512.png', 'icone-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
