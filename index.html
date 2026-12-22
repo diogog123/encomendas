@@ -334,6 +334,12 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 .s-num { margin-left: 12px; font-size: 21px; font-weight: bold; color: #2f6b4f; white-space: nowrap; }
 .s-num.falta { color: #c0692b; }
 .s-num.certo { color: #9a8f86; font-size: 18px; }
+.s-linha .venda { display: flex; margin-left: 10px; }
+.s-linha .venda .mini { width: 48px; height: 48px; line-height: 48px; font-size: 26px; }
+.s-linha .venda .mini.mais { background: #2f6b4f; color: #fff; }
+.s-linha .venda .mini.desat { opacity: 0.3; }
+.vendido { color: #2a6fb0; }
+.sec-nota { text-transform: none; letter-spacing: 0; font-weight: normal; margin-left: 6px; }
 
 /* ======================= TELEMÓVEL (ecrãs estreitos) ======================= */
 .nova-movel { padding: 0 14px 120px; }
@@ -422,6 +428,11 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   .past-acoes .btn { display: block; width: 100%; margin: 0 0 8px; }
   .s-caixa .s-l { font-size: 17px; }
   .s-num { font-size: 17px; }
+  .s-linha { flex-wrap: wrap; }
+  .s-linha .inv-nome { flex: 1 1 100%; }
+  .s-linha .s-num { flex: 1; margin: 8px 0 0; }
+  .s-linha .venda { margin: 8px 0 0; }
+  .sec-nota { display: block; margin: 4px 0 0; }
   .past-topo .btn { display: block; width: 100%; margin: 6px 0 2px; }
   .f-num { font-size: 18px; }
 }
@@ -451,7 +462,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   'use strict';
 
   /* ======================= CONFIGURAÇÃO ======================= */
-  var VERSAO = '2.6';
+  var VERSAO = '2.7';
   var CHAVE = 'pastelaria-encomendas-v1';
 
   // Dias de levantamento. Para acrescentar um dia, basta juntar uma linha.
@@ -478,6 +489,8 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 
   // modo: 'kg' = ao peso, 'un' = à unidade. É só o que aparece selecionado por defeito;
   // ao adicionar dá sempre para trocar.
+  // pasteleiro: true -> aparece sempre na comparação com o pedido aos pasteleiros (nas sobras)
+  // pesoTotal: true  -> nas sobras conta-se o peso total (kg somados), sem separar por tamanho
   var PRODUTOS = [
     { id: 'pdl', nome: 'Pão de Ló', cat: 'pdl', modo: 'kg' },
     { id: 'pdl-om', nome: 'Pão de Ló de Ovos Moles', cat: 'pdl', modo: 'kg' },
@@ -493,7 +506,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     { id: 'tronco', nome: 'Tronco de Natal', cat: 'bolos', modo: 'kg' },
     { id: 'bolacha', nome: 'Bolo de Bolacha', cat: 'bolos', modo: 'kg' },
     { id: 'bolo-laranja', nome: 'Bolo de Laranja', cat: 'bolos', modo: 'kg' },
-    { id: 'torta-noz', nome: 'Torta de Noz', cat: 'bolos', modo: 'un' },
+    { id: 'torta-noz', nome: 'Torta de Noz', cat: 'bolos', modo: 'un', pasteleiro: true },
     { id: 'torta-camadas', nome: 'Torta de Camadas', cat: 'bolos', modo: 'un' },
     { id: 'tranca', nome: 'Trança de Amêndoa', cat: 'bolos', modo: 'un' },
     { id: 'profiteroles', nome: 'Profiteroles', cat: 'bolos', modo: 'un' },
@@ -503,12 +516,12 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     { id: 'tarte-frutas', nome: 'Tarte de Frutas', cat: 'bolos', modo: 'un', variantes: ['Morango', 'Frutas Variadas'] },
     { id: 'tarte-flan', nome: 'Tarte de Flan', cat: 'bolos', modo: 'un' },
 
-    { id: 'tigelas', nome: 'Tigelas de Ovos Moles', cat: 'doces', modo: 'un' },
+    { id: 'tigelas', nome: 'Tigelas de Ovos Moles', cat: 'doces', modo: 'un', pasteleiro: true },
     { id: 'rabanadas', nome: 'Rabanadas', cat: 'doces', modo: 'kg' },
-    { id: 'sortido', nome: 'Sortido', cat: 'doces', modo: 'kg' },
-    { id: 'doces-brancos', nome: 'Doces Brancos', cat: 'doces', modo: 'kg' },
-    { id: 'hungaras', nome: 'Húngaras', cat: 'doces', modo: 'kg' },
-    { id: 'macapaes', nome: 'Maçapães', cat: 'doces', modo: 'kg' },
+    { id: 'sortido', nome: 'Sortido', cat: 'doces', modo: 'kg', pesoTotal: true },
+    { id: 'doces-brancos', nome: 'Doces Brancos', cat: 'doces', modo: 'kg', pesoTotal: true },
+    { id: 'hungaras', nome: 'Húngaras', cat: 'doces', modo: 'kg', pesoTotal: true },
+    { id: 'macapaes', nome: 'Maçapães', cat: 'doces', modo: 'kg', pesoTotal: true },
     { id: 'brigadeiros', nome: 'Brigadeiros', cat: 'doces', modo: 'un' },
 
     { id: 'cacete', nome: 'Cacete', cat: 'paes', modo: 'un' },
@@ -541,6 +554,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   var nova = null;          // encomenda a ser criada/editada
   var novaAlterada = false;
   var add = null;           // janela "adicionar produto"
+  var venda = null;         // teclado para vendas ao balcão em kg
   var detalheId = null;     // encomenda aberta no detalhe
   var detalhePedId = null;  // pedido ao pasteleiro aberto no detalhe
   var ultimoGuardado = 'enc';
@@ -549,14 +563,14 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   var tBusca = null, tAviso = null;
 
   /* ======================= GUARDAR / CARREGAR ======================= */
-  function vazio() { return { v: 1, seq: 0, encomendas: [], pedidos: [] }; }
+  function vazio() { return { v: 1, seq: 0, encomendas: [], pedidos: [], vendas: {} }; }
 
   function carregar() {
     try {
       var t = window.localStorage.getItem(CHAVE);
       if (t) {
         var d = JSON.parse(t);
-        if (d && d.encomendas && typeof d.encomendas.length === 'number') { d.pedidos = juntarPedidos(d.pedidos || []); return d; }
+        if (d && d.encomendas && typeof d.encomendas.length === 'number') { d.pedidos = juntarPedidos(d.pedidos || []); if (!d.vendas) d.vendas = {}; return d; }
       }
     } catch (e) { /* nada */ }
     return vazio();
@@ -721,6 +735,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     $('modal-fundo').className = 'escondido';
     $('modal').innerHTML = '';
     add = null;
+    venda = null;
     detalheId = null;
     detalhePedId = null;
     aoConfirmar = null;
@@ -1077,23 +1092,32 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 
   // ---------- comparar encomendas dos clientes com o que foi pedido aos pasteleiros ----------
   function chaveTam(it) { return it.p + '|' + (it.v || '') + '|' + it.m + '|' + (it.m === 'kg' ? String(it.kg) : ''); }
+  function ePesoTotal(pid) { return !!(PROD[pid] && PROD[pid].pesoTotal); }
+  function chaveComp(it) { return (it.m === 'kg' && ePesoTotal(it.p)) ? it.p + '|' + (it.v || '') + '|kgtotal' : chaveTam(it); }
+  function arred(x) { return Math.round(x * 1000) / 1000; }
 
+  // cada linha: cli = encomendado pelos clientes, ped = pedido aos pasteleiros
+  // (em unidades, ou em kg nos produtos de peso total)
   function compararDia(dia) {
     var mapa = {}, chaves = [];
     function linha(it) {
-      var ch = chaveTam(it);
-      if (!mapa[ch]) { mapa[ch] = { p: it.p, v: it.v || null, m: it.m, kg: it.m === 'kg' ? it.kg : null, cli: 0, ped: 0, por: {} }; chaves.push(ch); }
+      var ch = chaveComp(it), total = it.m === 'kg' && ePesoTotal(it.p);
+      if (!mapa[ch]) {
+        mapa[ch] = { ch: ch, p: it.p, v: it.v || null, m: it.m, kg: (it.m === 'kg' && !total) ? it.kg : null, total: total, cli: 0, ped: 0 };
+        chaves.push(ch);
+      }
       return mapa[ch];
     }
+    function qtd(r, it) { return r.total ? it.q * it.kg : it.q; }
     dados.encomendas.forEach(function (e) {
       if (dia !== 'todos' && e.dia !== dia) return;
-      e.itens.forEach(function (it) { linha(it).cli += it.q; });
+      e.itens.forEach(function (it) { var r = linha(it); r.cli += qtd(r, it); });
     });
     dados.pedidos.forEach(function (pd) {
       if (dia !== 'todos' && pd.dia !== dia) return;
-      pd.itens.forEach(function (it) { linha(it).ped += it.q; });
+      pd.itens.forEach(function (it) { var r = linha(it); r.ped += qtd(r, it); });
     });
-    var l = chaves.map(function (c) { return mapa[c]; });
+    var l = chaves.map(function (c) { var r = mapa[c]; r.cli = arred(r.cli); r.ped = arred(r.ped); return r; });
     l.sort(function (a, b) {
       var ia = PROD_IDX[a.p], ib = PROD_IDX[b.p];
       if (ia === undefined) ia = 999;
@@ -1106,63 +1130,161 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     return l;
   }
 
-  // produtos que já foram pedidos a algum pasteleiro (em qualquer dia)
+  function acharLinhaComp(ch) {
+    var l = compararDia('todos');
+    for (var k = 0; k < l.length; k++) { if (l[k].ch === ch) return l[k]; }
+    return null;
+  }
+
+  // produtos que contam na comparação: os que estão no pedido e os marcados como "pasteleiro"
   function produtosDePasteleiro() {
     var r = {};
     dados.pedidos.forEach(function (pd) { pd.itens.forEach(function (it) { r[it.p] = true; }); });
+    for (var k = 0; k < PRODUTOS.length; k++) { if (PRODUTOS[k].pasteleiro) r[PRODUTOS[k].id] = true; }
     return r;
   }
 
-  function nomeTam(r) { return nomeItem({ p: r.p, v: r.v }) + (r.m === 'kg' ? ' <span class="peso">' + num(r.kg) + ' kg</span>' : ' <small>(à unidade)</small>'); }
+  function nomeTam(r) {
+    var n = esc(nomeItem({ p: r.p, v: r.v }));
+    if (r.total) return n + ' <small>(peso total)</small>';
+    return n + (r.m === 'kg' ? ' <span class="peso">' + num(r.kg) + ' kg</span>' : ' <small>(à unidade)</small>');
+  }
+  function qtdTxt(r, x) { return r.total ? num(x) + ' kg' : String(x); }
+  function linhaQtd(r, x) {
+    if (r.total) return '<b>' + num(x) + ' kg</b> de ' + esc(nomeItem({ p: r.p, v: r.v }));
+    return '<b>' + x + ' &times;</b> ' + nomeTam(r) + (r.m === 'kg' && x > 1 ? ' <small>(' + num(x * r.kg) + ' kg)</small>' : '');
+  }
 
   function htmlCasa(casa) {
     if (!casa.length) return '';
-    return '<div class="f-casa"><b>Não pedidos aos pasteleiros</b> (feitos na casa?): ' +
-      casa.map(function (r) { return nomeItem({ p: r.p, v: r.v }) + (r.m === 'kg' ? ' ' + num(r.kg) + ' kg' : '') + ' &times; ' + r.cli; }).join(' &middot; ') + '</div>';
+    return '<div class="f-casa"><b>Outros produtos encomendados</b> (não pedidos aos pasteleiros): ' +
+      casa.map(function (r) {
+        return esc(nomeItem({ p: r.p, v: r.v })) + (r.total ? ' ' + num(r.cli) + ' kg' : (r.m === 'kg' ? ' ' + num(r.kg) + ' kg' : '') + ' &times; ' + r.cli);
+      }).join(' &middot; ') + '</div>';
   }
 
-  // pedido aos pasteleiros − encomendas dos clientes = o que sobra para vender ao público
+  // pedido aos pasteleiros − encomendas dos clientes − vendido ao balcão = o que ainda há para vender
   function htmlSobras(dia) {
-    var l = compararDia(dia), dePast = produtosDePasteleiro(), sobra = [], falta = [], casa = [], h = '', nPast = 0;
+    var l = compararDia(dia), dePast = produtosDePasteleiro(), vendas = dados.vendas || {}, sobra = [], falta = [], casa = [], princ = [], h = '';
+    var vendeuAlgo = false;
     l.forEach(function (r) {
       if (r.ped === 0 && !dePast[r.p]) { casa.push(r); return; }
-      nPast++;
-      var d = r.ped - r.cli;
-      if (d > 0) sobra.push(r); else if (d < 0) falta.push(r);
+      r.vend = vendas[r.ch] || 0;
+      r.disp = arred(r.ped - r.cli);        // o que sobrou das encomendas
+      r.resta = arred(r.disp - r.vend);     // o que ainda há para vender
+      if (r.vend) vendeuAlgo = true;
+      princ.push(r);
+      if (r.disp < 0) falta.push(r); else if (r.resta > 0) sobra.push(r);
     });
     if (!l.length) return '';
-    if (!nPast) return '<div class="vazio">Não há pedidos aos pasteleiros' + (dia === 'todos' ? '' : ' para este dia') + '.</div>' + htmlCasa(casa);
+    if (!princ.length) return '<div class="vazio">Não há produtos pedidos aos pasteleiros.</div>' + htmlCasa(casa);
 
     if (sobra.length) {
-      h += '<div class="s-caixa"><div class="s-tit">Sobra para vender na pastelaria</div>';
-      sobra.forEach(function (r) {
-        var n = r.ped - r.cli;
-        h += '<div class="s-l"><b>' + n + ' &times;</b> ' + nomeTam(r) + (r.m === 'kg' && n > 1 ? ' <small>(' + num(n * r.kg) + ' kg)</small>' : '') + '</div>';
-      });
+      h += '<div class="s-caixa"><div class="s-tit">Ainda para vender na pastelaria</div>';
+      sobra.forEach(function (r) { h += '<div class="s-l">' + linhaQtd(r, r.resta) + '</div>'; });
       h += '</div>';
     } else {
-      h += '<div class="s-caixa vazia">Não sobra nada para vender: tudo o que foi pedido aos pasteleiros já está encomendado.</div>';
+      h += '<div class="s-caixa vazia">' + (vendeuAlgo ? '&#10003; Já se vendeu tudo o que sobrava.' :
+        'Não sobra nada para vender: tudo o que foi pedido aos pasteleiros já está encomendado.') + '</div>';
     }
     if (falta.length) {
       h += '<div class="s-caixa falta"><div class="s-tit">Atenção: encomendaram mais do que foi pedido</div>';
-      falta.forEach(function (r) { h += '<div class="s-l"><b>Faltam ' + (r.cli - r.ped) + '</b> &times; ' + nomeTam(r) + '</div>'; });
+      falta.forEach(function (r) { h += '<div class="s-l">Faltam ' + linhaQtd(r, -r.disp) + '</div>'; });
       h += '</div>';
     }
-    h += '<div class="sec-titulo">Detalhe por produto</div>';
-    l.forEach(function (r) {
-      if (r.ped === 0 && !dePast[r.p]) return;
-      var d = r.ped - r.cli, cor = d > 0 ? '#2f6b4f' : (d < 0 ? '#d9822b' : '#b5aaa0');
-      var res = d > 0 ? '<div class="s-num">Sobram ' + d + '</div>' :
-        (d < 0 ? '<div class="s-num falta">Faltam ' + (-d) + '</div>' : '<div class="s-num certo">Certo</div>');
-      h += '<div class="inv-linha" style="border-left-color:' + cor + '"><div class="inv-nome">' + nomeTam(r) +
-        '<div class="inv-det">Pedido aos pasteleiros: ' + r.ped + ' &middot; Encomendas: ' + r.cli + '</div></div>' + res + '</div>';
+    h += '<div class="sec-titulo">Detalhe por produto <small class="sec-nota">&minus; / + para abater o que se vende ao balcão</small></div>';
+    princ.forEach(function (r) {
+      var cor, res;
+      if (r.disp < 0) { cor = '#d9822b'; res = '<div class="s-num falta">Faltam ' + qtdTxt(r, -r.disp) + '</div>'; }
+      else if (r.resta > 0) { cor = '#2f6b4f'; res = '<div class="s-num">Sobra' + (r.total || r.resta > 1 ? 'm ' : ' ') + qtdTxt(r, r.resta) + '</div>'; }
+      else if (r.disp > 0) { cor = '#b5aaa0'; res = '<div class="s-num certo">Esgotado</div>'; }
+      else { cor = '#b5aaa0'; res = '<div class="s-num certo">Certo</div>'; }
+      var botoes = '';
+      if (r.disp > 0 || r.vend > 0) {
+        botoes = '<div class="venda"><button class="mini" data-a="venda-menos" data-v="' + esc(r.ch) + '">&minus;</button>' +
+          '<button class="mini mais' + (r.resta > 0 ? '' : ' desat') + '" data-a="venda-mais" data-v="' + esc(r.ch) + '">+</button></div>';
+      }
+      h += '<div class="inv-linha s-linha" style="border-left-color:' + cor + '"><div class="inv-nome">' + nomeTam(r) +
+        '<div class="inv-det">Pedido: ' + qtdTxt(r, r.ped) + ' &middot; Encomendas: ' + qtdTxt(r, r.cli) +
+        (r.vend ? ' &middot; <b class="vendido">Vendido: ' + qtdTxt(r, r.vend) + '</b>' : '') + '</div></div>' + res + botoes + '</div>';
     });
     return h + htmlCasa(casa);
   }
 
+  // muda o que foi vendido ao balcão (não deixa vender mais do que sobrou nem ficar negativo)
+  function mudarVenda(r, delta) {
+    if (!dados.vendas) dados.vendas = {};
+    var atual = dados.vendas[r.ch] || 0, max = Math.max(0, arred(r.ped - r.cli)), novo = arred(atual + delta);
+    if (novo > max) novo = max;
+    if (novo < 0) novo = 0;
+    if (novo === atual) {
+      aviso(delta > 0 ? 'Já não sobra nada deste produto' : 'Ainda não há vendas deste produto');
+      return false;
+    }
+    if (novo) dados.vendas[r.ch] = novo; else delete dados.vendas[r.ch];
+    guardar();
+    return true;
+  }
+
+  // teclado para vendas ao peso (kg)
+  function renderVenda() {
+    var teclas = ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', 'apagar'], k;
+    var h = '<div class="m-titulo">' + esc(venda.nome) + '</div>' +
+      '<div class="m-sec">' + (venda.sinal > 0 ? 'Quanto se vendeu ao balcão (kg)?' : 'Quanto queres tirar às vendas (kg)?') + '</div>';
+    h += '<div class="tec-visor">' + (venda.buf ? esc(venda.buf) : '<span class="ph">0</span>') + ' kg</div><div class="tec-grelha">';
+    for (k = 0; k < teclas.length; k++) {
+      var t = teclas[k];
+      h += '<div class="tec-cel"><div class="tecla' + (t === 'apagar' ? ' apagar' : '') + '" data-a="vtecla" data-v="' + t + '">' +
+        (t === 'apagar' ? 'Apagar' : t) + '</div></div>';
+    }
+    h += '</div><div class="m-botoes"><button class="btn" data-a="fechar">Cancelar</button>' +
+      '<button class="btn verde" data-a="vtec-ok">OK</button></div>';
+    abrirModal(h, 'estreito');
+  }
+
+  function vtecla(t) {
+    if (!venda) return;
+    var b = venda.buf, pc = b.indexOf(',');
+    if (t === 'apagar') b = b.slice(0, -1);
+    else if (t === ',') { if (pc >= 0) return; b = (b || '0') + ','; }
+    else {
+      if (pc >= 0 && b.length - pc > 3) return;
+      if (pc < 0 && b.length >= 2 && b !== '0') return;
+      if (b === '0') b = '';
+      b += t;
+    }
+    venda.buf = b;
+    renderVenda();
+  }
+
+  function vtecOk() {
+    if (!venda) return;
+    var v = parseFloat(venda.buf.replace(',', '.'));
+    if (!(v > 0)) { aviso('Escreve um peso maior que zero'); return; }
+    var r = acharLinhaComp(venda.ch), sinal = venda.sinal;
+    fecharModal();
+    if (r && mudarVenda(r, sinal * v)) { atualizarEcra(); aviso(sinal > 0 ? 'Venda registada' : 'Venda corrigida'); }
+  }
+
+  // junta os produtos de peso total (sortido, húngaras...) numa só linha com os kg somados
+  function agruparPesoTotal(itens) {
+    var r = [], mapa = {};
+    for (var k = 0; k < itens.length; k++) {
+      var it = itens[k];
+      if (it.m === 'kg' && ePesoTotal(it.p)) {
+        var ch = it.p + '|' + (it.v || '');
+        if (!mapa[ch]) { mapa[ch] = { p: it.p, v: it.v || null, m: 'kg', kg: null, total: true, kgTotal: 0 }; r.push(mapa[ch]); }
+        mapa[ch].kgTotal = arred(mapa[ch].kgTotal + it.q * it.kg);
+      } else {
+        r.push(it);
+      }
+    }
+    return r;
+  }
+
   function htmlVistaSobras() {
-    var h = '<div class="f-info">Tudo o que foi pedido aos pasteleiros menos todas as encomendas dos clientes ' +
-      '(de todos os dias, incluindo as prontas e entregues). O que sobra é para vender ao público.</div>', g = pedidoGeral();
+    var h = '<div class="f-info">Tudo o que foi pedido aos pasteleiros, menos todas as encomendas dos clientes ' +
+      '(de todos os dias, incluindo as prontas e entregues), menos o que já se vendeu ao balcão.</div>', g = pedidoGeral();
     if (!g || !g.itens.length) {
       return h + '<div class="vazio grande">Ainda não há nada pedido aos pasteleiros.<br>Regista em <b>Pedido aos Pasteleiros</b>, no menu.</div>';
     }
@@ -1178,9 +1300,14 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
         'Toca em <b>+ Acrescentar ao pedido</b> sempre que fizerem um pedido.</div>';
     } else {
       h += '<div class="sec-titulo">Tudo o que foi pedido aos pasteleiros</div>';
-      var l = ordenarItens(g.itens);
+      var l = ordenarItens(agruparPesoTotal(g.itens));
       for (k = 0; k < l.length; k++) {
         var it = l[k], p = PROD[it.p], cat = p ? CAT[p.cat] : null;
+        if (it.total) {
+          h += '<div class="inv-linha" style="border-left-color:' + (cat ? cat.cor : '#999') + '"><div class="inv-nome">' + esc(nomeItem(it)) +
+            ' <small>(peso total)</small></div><div class="inv-total">' + num(it.kgTotal) + ' kg</div></div>';
+          continue;
+        }
         h += '<div class="inv-linha" style="border-left-color:' + (cat ? cat.cor : '#999') + '"><div class="inv-nome">' + esc(nomeItem(it)) +
           (it.m === 'kg' ? ' <span class="peso">' + num(it.kg) + ' kg</span>' : '') + '</div>' +
           '<div class="inv-total">' + it.q + ' un.' + (it.m === 'kg' && it.q > 1 ? '<br><span class="inv-qt">' + num(it.q * it.kg) + ' kg</span>' : '') + '</div></div>';
@@ -1437,9 +1564,12 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       var tot = [], det = [], qt = l.pecas + l.un;
       if (l.kg > 0) {
         tot.push(num(l.kg) + ' kg');
-        tot.push('<span class="inv-qt">' + qt + ' un.</span>');
-        var tams = Object.keys(l.tam).sort(function (a, b) { return parseFloat(b) - parseFloat(a); });
-        for (var j = 0; j < tams.length; j++) det.push(l.tam[tams[j]] + ' &times; ' + num(parseFloat(tams[j])) + ' kg');
+        if (!ePesoTotal(l.p)) {
+          // sortido, húngaras, etc.: só interessa o peso total
+          tot.push('<span class="inv-qt">' + qt + ' un.</span>');
+          var tams = Object.keys(l.tam).sort(function (a, b) { return parseFloat(b) - parseFloat(a); });
+          for (var j = 0; j < tams.length; j++) det.push(l.tam[tams[j]] + ' &times; ' + num(parseFloat(tams[j])) + ' kg');
+        }
       }
       if (l.kg === 0) tot.push(qt + ' un.');
       else if (l.un > 0) det.push(l.un + ' à unidade');
@@ -1512,6 +1642,13 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       ordenarItens(g.itens).forEach(function (it) { linhas.push('    ' + textoItem(it)); });
       if (g.notas) linhas.push('    Notas: ' + g.notas);
     }
+    if (dados.vendas && Object.keys(dados.vendas).length) {
+      linhas.push(''); linhas.push('########## VENDIDO AO BALCÃO ##########');
+      compararDia('todos').forEach(function (r) {
+        if (!dados.vendas[r.ch]) return;
+        linhas.push('    ' + nomeItem({ p: r.p, v: r.v }) + (r.total ? '' : (r.m === 'kg' ? ' ' + num(r.kg) + ' kg' : '')) + ': ' + qtdTxt(r, dados.vendas[r.ch]));
+      });
+    }
     return 'Encomendas de Natal - ' + dataHora(new Date().getTime()) + '\n' + linhas.join('\n');
   }
 
@@ -1556,6 +1693,23 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     'novo-ped': function () { abrirPedidoForm(false); },
     'editar-ped': function () { abrirPedidoForm(true); },
     'inv-vista': function (v) { filtros.invVista = v; atualizarEcra(); },
+    'venda-mais': function (v) {
+      var r = acharLinhaComp(v);
+      if (!r) return;
+      if (r.total) { venda = { ch: v, sinal: 1, buf: '', nome: nomeItem({ p: r.p, v: r.v }) }; renderVenda(); return; }
+      if (mudarVenda(r, 1)) atualizarEcra();
+    },
+    'venda-menos': function (v) {
+      var r = acharLinhaComp(v);
+      if (!r) return;
+      if (r.total) {
+        if (!(dados.vendas && dados.vendas[v])) { aviso('Ainda não há vendas deste produto'); return; }
+        venda = { ch: v, sinal: -1, buf: '', nome: nomeItem({ p: r.p, v: r.v }) }; renderVenda(); return;
+      }
+      if (mudarVenda(r, -1)) atualizarEcra();
+    },
+    vtecla: function (v) { vtecla(v); },
+    'vtec-ok': function () { vtecOk(); },
     'ir-sobras': function () { filtros.invVista = 'sobra'; ir('inv'); },
     'pos-past': function () { fecharModal(); ir('past'); },
     'pos-ped-novo': function () { fecharModal(); abrirPedidoForm(false); },
@@ -1652,6 +1806,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
         d.encomendas.length + ' da cópia.', 'Restaurar', 'verde', function () {
           d.seq = Math.max(typeof d.seq === 'number' ? d.seq : 0, maiorNum(d.encomendas));
           d.pedidos = juntarPedidos(d.pedidos || []);
+          if (!d.vendas) d.vendas = {};
           dados = d;
           guardar();
           aviso('Cópia restaurada');
