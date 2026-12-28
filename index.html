@@ -106,7 +106,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 /* ---------- menu ---------- */
 .menu { max-width: 960px; margin: 0 auto; padding: 14px 24px 30px; }
 .logo-topo { text-align: center; margin: 0 0 4px; }
-.logo-topo img { height: 112px; width: auto; }
+.logo-topo img { height: 96px; width: auto; }
 .dica { background: #fff4c7; border-radius: 14px; padding: 14px 18px; margin-bottom: 14px; font-size: 18px; text-align: center; }
 .menu-resumo { text-align: center; font-size: 20px; color: #6b5646; margin: 4px 0 12px; }
 .menu-stats { display: flex; justify-content: center; margin: 2px -5px 8px; }
@@ -132,7 +132,21 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 .menu-btn .txt { font-size: 23px; font-weight: bold; }
 @media (max-width: 900px) and (min-width: 700px) { .menu-btn .txt { font-size: 20px; } .menu-btn .ico { font-size: 52px; } }
 .menu-btn.principal { background: #7a1f1f; color: #fff; }
-.dias-resumo { display: flex; flex-wrap: wrap; margin: 0 -6px; }
+.dias-resumo { display: flex; flex-wrap: wrap; justify-content: center; margin: 0 -6px; }
+#nova-dias .grelha { justify-content: center; }
+.epocas { display: flex; justify-content: center; margin: 2px -5px 10px; }
+.epoca-cel { width: 50%; max-width: 300px; padding: 0 5px; }
+.epoca-btn {
+  height: 52px; line-height: 48px; border: 2px solid #ddcdb8; border-radius: 14px; background: #fff;
+  text-align: center; font-size: 19px; font-weight: bold; color: #5a4433; white-space: nowrap;
+}
+.epoca-btn.ativo { color: #fff; }
+.epoca-btn .cont {
+  display: inline-block; min-width: 26px; height: 26px; line-height: 26px; padding: 0 6px; margin-left: 6px;
+  border-radius: 13px; background: rgba(0,0,0,0.1); font-size: 14px;
+}
+.epoca-btn.ativo .cont { background: rgba(255,255,255,0.25); }
+.epoca-btn:active { opacity: 0.6; }
 .dia-cel { width: 20%; padding: 6px; }
 .dia-card { background: #fff; border-radius: 16px; padding: 12px 4px; text-align: center; box-shadow: 0 2px 6px rgba(80,50,20,0.10); }
 .dia-card .d { font-size: 19px; font-weight: bold; }
@@ -362,7 +376,8 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   #ecra { padding-bottom: env(safe-area-inset-bottom); }
 
   .menu { padding: 10px 12px 30px; }
-  .logo-topo img { height: 96px; }
+  .logo-topo img { height: 84px; }
+  .epoca-btn { font-size: 17px; height: 48px; line-height: 44px; }
   .stat-cel { padding: 0 2px; }
   .stat span { font-size: 11px; }
   .stat b { font-size: 21px; }
@@ -464,16 +479,27 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   'use strict';
 
   /* ======================= CONFIGURAÇÃO ======================= */
-  var VERSAO = '2.8';
+  var VERSAO = '3.0';
   var CHAVE = 'pastelaria-encomendas-v1';
 
-  // Dias de levantamento. Para acrescentar um dia, basta juntar uma linha.
+  // Épocas: as encomendas de cada época ficam separadas (cada uma com o seu pedido aos pasteleiros e as suas vendas)
+  var EPOCAS = [
+    { id: 'natal', nome: 'Natal', titulo: 'Encomendas de Natal', ico: '&#x1F384;', cor: '#7a1f1f' },
+    { id: 'anonovo', nome: 'Ano Novo', titulo: 'Encomendas de Ano Novo', ico: '&#x1F386;', cor: '#1f3f66' }
+  ];
+  var CHAVE_EPOCA = 'pastelaria-epoca';
+
+  // Dias de levantamento (e a época a que pertencem). Para acrescentar um dia, basta juntar uma linha.
   var DIAS = [
-    { id: '2026-12-21', nome: '21 Dez', semana: 'segunda' },
-    { id: '2026-12-22', nome: '22 Dez', semana: 'terça' },
-    { id: '2026-12-23', nome: '23 Dez', semana: 'quarta' },
-    { id: '2026-12-24', nome: '24 Dez', semana: 'quinta' },
-    { id: '2026-12-25', nome: '25 Dez', semana: 'sexta' }
+    { id: '2026-12-21', nome: '21 Dez', semana: 'segunda', epoca: 'natal' },
+    { id: '2026-12-22', nome: '22 Dez', semana: 'terça', epoca: 'natal' },
+    { id: '2026-12-23', nome: '23 Dez', semana: 'quarta', epoca: 'natal' },
+    { id: '2026-12-24', nome: '24 Dez', semana: 'quinta', epoca: 'natal' },
+    { id: '2026-12-25', nome: '25 Dez', semana: 'sexta', epoca: 'natal' },
+    { id: '2026-12-29', nome: '29 Dez', semana: 'terça', epoca: 'anonovo' },
+    { id: '2026-12-30', nome: '30 Dez', semana: 'quarta', epoca: 'anonovo' },
+    { id: '2026-12-31', nome: '31 Dez', semana: 'quinta', epoca: 'anonovo' },
+    { id: '2027-01-01', nome: '1 Jan', semana: 'sexta', epoca: 'anonovo' }
   ];
 
   var CATEGORIAS = [
@@ -543,15 +569,17 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   ];
 
   /* ======================= ÍNDICES ======================= */
-  var PROD = {}, PROD_IDX = {}, CAT = {}, DIA = {}, DIA_IDX = {}, ESTADO = {};
+  var PROD = {}, PROD_IDX = {}, CAT = {}, DIA = {}, DIA_IDX = {}, ESTADO = {}, EPOCA = {};
   var i;
   for (i = 0; i < PRODUTOS.length; i++) { PROD[PRODUTOS[i].id] = PRODUTOS[i]; PROD_IDX[PRODUTOS[i].id] = i; }
   for (i = 0; i < CATEGORIAS.length; i++) { CAT[CATEGORIAS[i].id] = CATEGORIAS[i]; }
   for (i = 0; i < DIAS.length; i++) { DIA[DIAS[i].id] = DIAS[i]; DIA_IDX[DIAS[i].id] = i; }
   for (i = 0; i < ESTADOS.length; i++) { ESTADO[ESTADOS[i].id] = ESTADOS[i]; }
+  for (i = 0; i < EPOCAS.length; i++) { EPOCA[EPOCAS[i].id] = EPOCAS[i]; }
 
   /* ======================= ESTADO DA APP ======================= */
   var dados = carregar();
+  var epoca = lerEpoca();   // época que está a ser mostrada (Natal ou Ano Novo)
   var ecra = 'menu';
   var nova = null;          // encomenda a ser criada/editada
   var novaAlterada = false;
@@ -565,14 +593,31 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   var tBusca = null, tAviso = null;
 
   /* ======================= GUARDAR / CARREGAR ======================= */
-  function vazio() { return { v: 1, seq: 0, encomendas: [], pedidos: [], vendas: {} }; }
+  function vazio() { return { v: 1, seq: 0, encomendas: [], pedidos: [], vendas: { natal: {}, anonovo: {} } }; }
+
+  function lerEpoca() {
+    try { var e = window.localStorage.getItem(CHAVE_EPOCA); if (e && EPOCA[e]) return e; } catch (x) { /* nada */ }
+    var hoje = new Date();
+    return ((hoje.getMonth() === 11 && hoje.getDate() >= 27) || hoje.getMonth() === 0) ? 'anonovo' : 'natal';
+  }
+
+  // vendas ao balcão: antes eram só do Natal; agora há uma lista por época
+  function migrarVendas(v) {
+    if (!v) return { natal: {}, anonovo: {} };
+    var ks = Object.keys(v), antigo = false;
+    for (var k = 0; k < ks.length; k++) { if (ks[k].indexOf('|') >= 0) antigo = true; }
+    if (antigo) return { natal: v, anonovo: {} };
+    if (!v.natal) v.natal = {};
+    if (!v.anonovo) v.anonovo = {};
+    return v;
+  }
 
   function carregar() {
     try {
       var t = window.localStorage.getItem(CHAVE);
       if (t) {
         var d = JSON.parse(t);
-        if (d && d.encomendas && typeof d.encomendas.length === 'number') { d.pedidos = juntarPedidos(d.pedidos || []); if (!d.vendas) d.vendas = {}; return d; }
+        if (d && d.encomendas && typeof d.encomendas.length === 'number') { d.pedidos = juntarPedidos(d.pedidos || []); d.vendas = migrarVendas(d.vendas); return d; }
       }
     } catch (e) { /* nada */ }
     return vazio();
@@ -637,18 +682,33 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     var d = lerData(id);
     return d ? NOMES_SEMANA[d.getDay()] : '';
   }
-  // dias que já não estão na lista DIAS mas ainda têm encomendas
+  // a que época pertence um dia (dias fora da lista: até 26 Dez é Natal, depois é Ano Novo)
+  function epocaDe(id) {
+    if (DIA[id]) return DIA[id].epoca;
+    var d = lerData(id);
+    if (!d) return 'natal';
+    return (d.getMonth() === 11 && d.getDate() <= 26) ? 'natal' : 'anonovo';
+  }
+  function daEpoca(e) { return epocaDe(e.dia) === epoca; }
+  function encsEpoca() { return dados.encomendas.filter(daEpoca); }
+  function diasDaEpoca() { return DIAS.filter(function (d) { return d.epoca === epoca; }); }
+  function contarEpoca(id) {
+    var n = 0;
+    for (var k = 0; k < dados.encomendas.length; k++) { if (epocaDe(dados.encomendas[k].dia) === id) n++; }
+    return n;
+  }
+  // dias que já não estão na lista DIAS mas ainda têm encomendas (só da época ativa)
   function diasOrfaos() {
     var r = [];
     for (var k = 0; k < dados.encomendas.length; k++) {
       var d = dados.encomendas[k].dia;
-      if (!DIA[d] && r.indexOf(d) < 0) r.push(d);
+      if (!DIA[d] && epocaDe(d) === epoca && r.indexOf(d) < 0) r.push(d);
     }
     return r.sort();
   }
   function todosOsDias() {
-    var r = [];
-    for (var k = 0; k < DIAS.length; k++) r.push(DIAS[k].id);
+    var r = [], dd = diasDaEpoca();
+    for (var k = 0; k < dd.length; k++) r.push(dd[k].id);
     return r.concat(diasOrfaos());
   }
   function diaCompleto(id) { var s = semanaDia(id); return nomeDia(id) + (s ? ' (' + s + ')' : ''); }
@@ -770,12 +830,21 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     $('topo-voltar').className = nome === 'menu' ? 'escondido' : '';
     $('topo-voltar').innerHTML = (nome === 'nova' && nova && nova.tipo === 'pedido') ? '&lsaquo; Voltar' : '&lsaquo; Menu';
     $('topo').className = nome === 'menu' ? 'sem-voltar' : '';
+    pintarEpoca();
     render();
     $('ecra').scrollTop = 0;
   }
 
+  // o topo muda de cor conforme a época, para não haver enganos
+  function pintarEpoca() {
+    var cor = EPOCA[epoca].cor;
+    $('topo').style.backgroundColor = cor;
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', cor);
+  }
+
   function render() {
-    var t = TITULOS[ecra];
+    var t = ecra === 'menu' ? EPOCA[epoca].titulo : TITULOS[ecra];
     if (ecra === 'nova' && nova && nova.tipo === 'pedido') t = nova.id ? (ecraEstreito() ? 'Editar pedido' : 'Editar pedido aos pasteleiros') : 'Acrescentar ao pedido';
     else if (ecra === 'nova') t = (nova && nova.id) ? (ecraEstreito() ? 'Editar Nº ' : 'Editar encomenda Nº ') + nova.num : 'Nova encomenda';
     $('topo-titulo').innerHTML = esc(t);
@@ -807,8 +876,16 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   }
 
   function renderMenu() {
-    var l = dados.encomendas, k, h = '<div class="menu">', conta = { porfazer: 0, pedido: 0, pronta: 0, entregue: 0 };
+    var l = encsEpoca(), k, h = '<div class="menu">', conta = { porfazer: 0, pedido: 0, pronta: 0, entregue: 0 };
     h += '<div class="logo-topo"><img src="' + LOGO + '" alt="Odois - Pão quente e cafetaria"></div>';
+    // separadores das épocas
+    h += '<div class="epocas">';
+    for (k = 0; k < EPOCAS.length; k++) {
+      var E = EPOCAS[k], at = E.id === epoca;
+      h += '<div class="epoca-cel"><div class="epoca-btn' + (at ? ' ativo' : '') + '"' + (at ? ' style="background:' + E.cor + ';border-color:' + E.cor + '"' : '') +
+        ' data-a="epoca" data-v="' + E.id + '">' + E.ico + ' ' + esc(E.nome) + '<span class="cont">' + contarEpoca(E.id) + '</span></div></div>';
+    }
+    h += '</div>';
     for (k = 0; k < l.length; k++) { if (conta[l[k].estado] !== undefined) conta[l[k].estado]++; }
 
     if (window.navigator.standalone === false) {
@@ -827,7 +904,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
         caixaStat('pronta', conta.pronta, conta.pronta === 1 ? 'pronta' : 'prontas') +
         caixaStat('entregue', conta.entregue, conta.entregue === 1 ? 'entregue' : 'entregues') + '</div>';
     } else {
-      h += '<div class="menu-resumo">Ainda não há encomendas registadas</div>';
+      h += '<div class="menu-resumo">Ainda não há encomendas de ' + esc(EPOCA[epoca].nome) + '</div>';
     }
 
     var orf = diasOrfaos();
@@ -845,8 +922,9 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       botaoMenu('past', '&#x1F69A;', 'Pedido aos Pasteleiros', false) + '</div>';
 
     h += '<div class="sec-titulo centro">Encomendas por dia</div><div class="dias-resumo">';
-    for (k = 0; k < DIAS.length; k++) {
-      var d = DIAS[k], tot = 0, pf = 0, j;
+    var dd = diasDaEpoca();
+    for (k = 0; k < dd.length; k++) {
+      var d = dd[k], tot = 0, pf = 0, j;
       for (j = 0; j < l.length; j++) {
         if (l[j].dia === d.id) { tot++; if (l[j].estado === 'porfazer') pf++; }
       }
@@ -906,9 +984,9 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   }
 
   function htmlDiasNova() {
-    var h = '<div class="grelha">';
-    for (var k = 0; k < DIAS.length; k++) {
-      var d = DIAS[k];
+    var h = '<div class="grelha">', dd = diasDaEpoca();
+    for (var k = 0; k < dd.length; k++) {
+      var d = dd[k];
       h += '<div class="cel5"><div class="chip bloco' + (nova.dia === d.id ? ' ativo' : '') + '" data-a="nova-dia" data-v="' + d.id + '">' +
         esc(d.nome) + '<small>' + esc(d.semana) + '</small></div></div>';
     }
@@ -1018,19 +1096,23 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 
   /* ======================= PEDIDOS AOS PASTELEIROS ======================= */
   // junta todos os pedidos guardados (de versões antigas, por pasteleiro ou por dia) num só pedido geral
+  // (um pedido geral por época; os pedidos antigos, sem época, eram do Natal)
   function juntarPedidos(lista) {
-    if (!lista.length) return [];
-    var g = { id: 'geral', notas: '', itens: [], criada: lista[0].criada, alterada: 0 };
+    var r = [], porEp = {};
     for (var k = 0; k < lista.length; k++) {
-      var pd = lista[k];
+      var pd = lista[k], ep = pd.epoca || (pd.dia ? epocaDe(pd.dia) : 'natal'), g = porEp[ep];
+      if (!g) { g = porEp[ep] = { id: 'geral-' + ep, epoca: ep, notas: '', itens: [], criada: pd.criada, alterada: 0 }; r.push(g); }
       if (pd.notas && g.notas.indexOf(pd.notas) < 0) g.notas = g.notas ? g.notas + '\n' + pd.notas : pd.notas;
       if ((pd.alterada || 0) > g.alterada) g.alterada = pd.alterada || 0;
       juntarItens(g.itens, pd.itens || []);
     }
-    return (g.itens.length || g.notas) ? [g] : [];
+    return r.filter(function (g) { return g.itens.length || g.notas; });
   }
 
-  function pedidoGeral() { return (dados.pedidos && dados.pedidos.length) ? dados.pedidos[0] : null; }
+  function pedidoGeral() {
+    for (var k = 0; k < (dados.pedidos || []).length; k++) { if (dados.pedidos[k].epoca === epoca) return dados.pedidos[k]; }
+    return null;
+  }
 
   function juntarItens(destino, origem) {
     for (var k = 0; k < origem.length; k++) {
@@ -1068,10 +1150,10 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       if (notas && (g.notas || '').indexOf(notas) < 0) g.notas = g.notas ? g.notas + '\n' + notas : notas;
       g.alterada = agora;
     } else {
-      g = { id: 'geral', notas: notas, itens: copiarItens(nova.itens), criada: agora, alterada: agora };
-      dados.pedidos = [g];
+      g = { id: 'geral-' + epoca, epoca: epoca, notas: notas, itens: copiarItens(nova.itens), criada: agora, alterada: agora };
+      dados.pedidos.push(g);
     }
-    if (!g.itens.length && !g.notas) dados.pedidos = [];
+    if (!g.itens.length && !g.notas) dados.pedidos = dados.pedidos.filter(function (o) { return o !== g; });
     guardar();
     novaAlterada = false;
     nova = null;
@@ -1112,6 +1194,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     }
     function qtd(r, it) { return r.total ? it.q * it.kg : it.q; }
     dados.encomendas.forEach(function (e) {
+      if (!daEpoca(e)) return;
       if (dia !== 'todos' && e.dia !== dia) return;
       e.itens.forEach(function (it) {
         var r = linha(it), n = qtd(r, it);
@@ -1120,7 +1203,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       });
     });
     dados.pedidos.forEach(function (pd) {
-      if (dia !== 'todos' && pd.dia !== dia) return;
+      if (pd.epoca !== epoca) return;
       pd.itens.forEach(function (it) { var r = linha(it); r.ped += qtd(r, it); });
     });
     var l = chaves.map(function (c) { var r = mapa[c]; r.cli = arred(r.cli); r.ent = arred(r.ent); r.ped = arred(r.ped); return r; });
@@ -1145,7 +1228,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   // produtos que contam na comparação: os que estão no pedido e os marcados como "pasteleiro"
   function produtosDePasteleiro() {
     var r = {};
-    dados.pedidos.forEach(function (pd) { pd.itens.forEach(function (it) { r[it.p] = true; }); });
+    dados.pedidos.forEach(function (pd) { if (pd.epoca === epoca) pd.itens.forEach(function (it) { r[it.p] = true; }); });
     for (var k = 0; k < PRODUTOS.length; k++) { if (PRODUTOS[k].pasteleiro) r[PRODUTOS[k].id] = true; }
     return r;
   }
@@ -1167,7 +1250,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 
   // pedido aos pasteleiros − todas as encomendas dos clientes − vendido ao balcão = o que ainda há para vender
   function htmlSobras(dia) {
-    var l = compararDia(dia), dePast = produtosDePasteleiro(), vendas = dados.vendas || {}, sobra = [], falta = [], princ = [], fora = [], h = '';
+    var l = compararDia(dia), dePast = produtosDePasteleiro(), vendas = vendasEpoca(), sobra = [], falta = [], princ = [], fora = [], h = '';
     var vendeuAlgo = false;
     l.forEach(function (r) {
       if (r.ped === 0 && !dePast[r.p]) { fora.push(r); return; }   // encomendado mas nunca pedido aos pasteleiros
@@ -1220,16 +1303,22 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   }
 
   // muda o que foi vendido ao balcão (não deixa vender mais do que sobrou nem ficar negativo)
+  function vendasEpoca() {
+    if (!dados.vendas) dados.vendas = { natal: {}, anonovo: {} };
+    if (!dados.vendas[epoca]) dados.vendas[epoca] = {};
+    return dados.vendas[epoca];
+  }
+
   function mudarVenda(r, delta) {
-    if (!dados.vendas) dados.vendas = {};
-    var atual = dados.vendas[r.ch] || 0, max = Math.max(0, arred(r.ped - r.cli)), novo = arred(atual + delta);
+    var vendas = vendasEpoca();
+    var atual = vendas[r.ch] || 0, max = Math.max(0, arred(r.ped - r.cli)), novo = arred(atual + delta);
     if (novo > max) novo = max;
     if (novo < 0) novo = 0;
     if (novo === atual) {
       aviso(delta > 0 ? 'Já não sobra nada deste produto' : 'Ainda não há vendas deste produto');
       return false;
     }
-    if (novo) dados.vendas[r.ch] = novo; else delete dados.vendas[r.ch];
+    if (novo) vendas[r.ch] = novo; else delete vendas[r.ch];
     guardar();
     return true;
   }
@@ -1308,7 +1397,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       h += '<div class="vazio grande">Ainda não há nada pedido aos pasteleiros.<br>' +
         'Toca em <b>+ Acrescentar ao pedido</b> sempre que fizerem um pedido.</div>';
     } else {
-      h += '<div class="sec-titulo">Tudo o que foi pedido aos pasteleiros</div>';
+      h += '<div class="sec-titulo">Tudo o que foi pedido aos pasteleiros (' + esc(EPOCA[epoca].nome) + ')</div>';
       var l = ordenarItens(agruparPesoTotal(g.itens));
       for (k = 0; k < l.length; k++) {
         var it = l[k], p = PROD[it.p], cat = p ? CAT[p.cat] : null;
@@ -1475,6 +1564,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   function htmlListaRes() {
     var b = semAcentos(apara(filtros.busca));
     var l = dados.encomendas.filter(function (e) {
+      if (!daEpoca(e)) return false;
       if (filtros.dia !== 'todos' && e.dia !== filtros.dia) return false;
       if (filtros.estado !== 'todos' && e.estado !== filtros.estado) return false;
       if (b && semAcentos(e.nome + ' ' + (e.tel || '') + ' ' + e.num).indexOf(b) < 0) return false;
@@ -1482,7 +1572,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     });
     l.sort(ordenarEnc);
     if (!l.length) {
-      return '<div class="vazio grande">' + (dados.encomendas.length ? 'Nenhuma encomenda com estes filtros.' : 'Ainda não há encomendas.') + '</div>';
+      return '<div class="vazio grande">' + (encsEpoca().length ? 'Nenhuma encomenda com estes filtros.' : 'Ainda não há encomendas de ' + esc(EPOCA[epoca].nome) + '.') + '</div>';
     }
     var h = '';
     for (var k = 0; k < l.length; k++) h += htmlCartao(l[k]);
@@ -1491,7 +1581,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 
   function renderLista() {
     var h = '<div class="lista-topo"><div class="chips rolar">', k;
-    h += chip('lista-dia', 'todos', 'Todos os dias', filtros.dia === 'todos', dados.encomendas.length);
+    h += chip('lista-dia', 'todos', 'Todos os dias', filtros.dia === 'todos', encsEpoca().length);
     var ids = todosOsDias();
     for (k = 0; k < ids.length; k++) h += chip('lista-dia', ids[k], nomeDia(ids[k]), filtros.dia === ids[k], contarDia(ids[k]));
     h += '</div><div class="linha-filtros"><div class="chips rolar">';
@@ -1538,6 +1628,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   function calcInv(dia) {
     var mapa = {}, chaves = [], n = 0;
     dados.encomendas.forEach(function (e) {
+      if (!daEpoca(e)) return;
       if (dia !== 'todos' && e.dia !== dia) return;
       if (filtros.invSo && e.estado !== 'porfazer') return;
       n++;
@@ -1634,7 +1725,18 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 
   /* ======================= CÓPIA DE SEGURANÇA ======================= */
   function resumoTexto() {
-    var l = dados.encomendas.slice().sort(ordenarEnc), linhas = [], diaAtual = null;
+    var ativa = epoca, linhas = [];
+    for (var k = 0; k < EPOCAS.length; k++) {
+      epoca = EPOCAS[k].id;
+      linhas.push(''); linhas.push(''); linhas.push('################ ' + EPOCAS[k].nome.toUpperCase() + ' ################');
+      resumoEpoca(linhas);
+    }
+    epoca = ativa;
+    return 'Encomendas Odois - ' + dataHora(new Date().getTime()) + '\n' + linhas.join('\n');
+  }
+
+  function resumoEpoca(linhas) {
+    var l = encsEpoca().sort(ordenarEnc), diaAtual = null, vendas = vendasEpoca();
     l.forEach(function (e) {
       if (e.dia !== diaAtual) {
         linhas.push('');
@@ -1651,14 +1753,13 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       ordenarItens(g.itens).forEach(function (it) { linhas.push('    ' + textoItem(it)); });
       if (g.notas) linhas.push('    Notas: ' + g.notas);
     }
-    if (dados.vendas && Object.keys(dados.vendas).length) {
+    if (Object.keys(vendas).length) {
       linhas.push(''); linhas.push('########## VENDIDO AO BALCÃO ##########');
       compararDia('todos').forEach(function (r) {
-        if (!dados.vendas[r.ch]) return;
-        linhas.push('    ' + nomeItem({ p: r.p, v: r.v }) + (r.total ? '' : (r.m === 'kg' ? ' ' + num(r.kg) + ' kg' : '')) + ': ' + qtdTxt(r, dados.vendas[r.ch]));
+        if (!vendas[r.ch]) return;
+        linhas.push('    ' + nomeItem({ p: r.p, v: r.v }) + (r.total ? '' : (r.m === 'kg' ? ' ' + num(r.kg) + ' kg' : '')) + ': ' + qtdTxt(r, vendas[r.ch]));
       });
     }
-    return 'Encomendas de Natal - ' + dataHora(new Date().getTime()) + '\n' + linhas.join('\n');
   }
 
   function renderBackup() {
@@ -1712,7 +1813,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       var r = acharLinhaComp(v);
       if (!r) return;
       if (r.total) {
-        if (!(dados.vendas && dados.vendas[v])) { aviso('Ainda não há vendas deste produto'); return; }
+        if (!vendasEpoca()[v]) { aviso('Ainda não há vendas deste produto'); return; }
         venda = { ch: v, sinal: -1, buf: '', nome: nomeItem({ p: r.p, v: r.v }) }; renderVenda(); return;
       }
       if (mudarVenda(r, -1)) atualizarEcra();
@@ -1723,6 +1824,14 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     'pos-past': function () { fecharModal(); ir('past'); },
     'pos-ped-novo': function () { fecharModal(); abrirPedidoForm(false); },
     nova: function () { abrirNova(null); },
+    epoca: function (v) {
+      if (!EPOCA[v] || v === epoca) return;
+      epoca = v;
+      try { window.localStorage.setItem(CHAVE_EPOCA, v); } catch (e) { /* nada */ }
+      filtros.dia = 'todos'; filtros.estado = 'todos'; filtros.busca = ''; filtros.invDia = 'todos';
+      ir('menu');
+      aviso(EPOCA[v].nome + ': ' + contarEpoca(v) + (contarEpoca(v) === 1 ? ' encomenda' : ' encomendas'));
+    },
     lista: function () { ir('lista'); },
     inv: function () { ir('inv'); },
     ir: function (v) { ir(v); },
@@ -1798,7 +1907,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     },
     'bk-email': function () {
       var corpo = resumoTexto() + '\n\n\n===== CÓPIA DE SEGURANÇA (não alterar o código abaixo) =====\n' + JSON.stringify(dados);
-      window.location.href = 'mailto:?subject=' + encodeURIComponent('Encomendas de Natal - cópia ' + dataHora(new Date().getTime())) +
+      window.location.href = 'mailto:?subject=' + encodeURIComponent('Encomendas Odois - cópia ' + dataHora(new Date().getTime())) +
         '&body=' + encodeURIComponent(corpo);
     },
     'bk-restaurar': function () {
@@ -1815,7 +1924,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
         d.encomendas.length + ' da cópia.', 'Restaurar', 'verde', function () {
           d.seq = Math.max(typeof d.seq === 'number' ? d.seq : 0, maiorNum(d.encomendas));
           d.pedidos = juntarPedidos(d.pedidos || []);
-          if (!d.vendas) d.vendas = {};
+          d.vendas = migrarVendas(d.vendas);
           dados = d;
           guardar();
           aviso('Cópia restaurada');
