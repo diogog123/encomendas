@@ -193,6 +193,49 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   .nova-painel .cel5 { width: 25%; }
 }
 
+/* ---------- encomendas por voz ---------- */
+.rodape-linha { display: flex; }
+.rodape-linha .btn.mic { width: 118px; flex-shrink: 0; margin-right: 10px; }
+.rodape-linha .btn.verde { flex: 1; width: auto; }
+@media (max-width: 900px) {
+  .rodape-linha .btn.mic { width: 86px; padding: 0 6px; }
+  .rodape-linha .btn { font-size: 17px; padding: 0 6px; }
+}
+.btn.mic { background: #f6dcd8; color: #a8322d; }
+.btn.mic.ativa { background: #a8322d; color: #fff; -webkit-animation: voz-pulsar 1.6s infinite; animation: voz-pulsar 1.6s infinite; }
+@-webkit-keyframes voz-pulsar { 0%, 100% { box-shadow: 0 0 0 0 rgba(168,50,45,0.5); } 50% { box-shadow: 0 0 0 7px rgba(168,50,45,0); } }
+@keyframes voz-pulsar { 0%, 100% { box-shadow: 0 0 0 0 rgba(168,50,45,0.5); } 50% { box-shadow: 0 0 0 7px rgba(168,50,45,0); } }
+@-webkit-keyframes voz-piscar { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+@keyframes voz-piscar { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.voz-caixa {
+  position: relative; margin: 12px 0 4px; padding: 12px 14px; border: 2px solid #ddcdb8; border-radius: 14px;
+  background: #fbf6ee; font-size: 16px; line-height: 1.4;
+}
+.voz-caixa.ativa { border-color: #a8322d; background: #fff7f5; }
+.voz-x {
+  position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; line-height: 34px; border-radius: 18px;
+  background: #efe4d4; font-size: 22px; font-weight: bold; text-align: center; color: #6b5646;
+}
+.voz-topo { font-size: 15px; color: #8a7360; padding-right: 36px; }
+.voz-caixa.ativa .voz-topo { color: #a8322d; }
+.voz-ponto {
+  display: inline-block; width: 11px; height: 11px; margin-right: 7px; border-radius: 6px; background: #a8322d;
+  -webkit-animation: voz-piscar 1.1s infinite; animation: voz-piscar 1.1s infinite;
+}
+.voz-ouvido { margin-top: 6px; font-size: 18px; font-weight: bold; color: #3a2a20; }
+.voz-ouvido.interino { font-weight: normal; font-style: italic; color: #8a7360; }
+.voz-linhas { margin-top: 6px; }
+.voz-linha { margin-top: 3px; font-size: 16px; }
+.voz-linha.ok { color: #2f6b4f; }
+.voz-linha.ok .peso { color: #2f6b4f; }
+.voz-linha.aviso { color: #c0692b; font-weight: bold; }
+.voz-linha.cmd { color: #2a6fb0; font-weight: bold; }
+.voz-erro { margin-top: 6px; color: #a8322d; font-weight: bold; }
+.voz-ajuda { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: #fff4c7; font-size: 15px; }
+.voz-cmds { margin-top: 8px; font-size: 14px; color: #6b5646; }
+.voz-resumo { margin-top: 8px; padding-top: 6px; border-top: 1px solid #eadcc8; font-size: 15px; color: #6b5646; }
+.item.voz-novo { background: #e3f0e8; margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 10px; }
+
 /* ---------- modal ---------- */
 #modal-fundo {
   position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 50;
@@ -367,6 +410,12 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
 }
 .barra-movel > * { flex: 1; margin: 0 5px; }
 .barra-movel .btn { height: 54px; line-height: 54px; font-size: 18px; }
+.barra-movel .btn.mic { flex: 0 0 62px; padding: 0; font-size: 24px; }
+.voz-caixa.voz-movel {
+  position: fixed; left: 8px; right: 8px; bottom: 82px; bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 19;
+  max-height: 44%; margin: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; box-shadow: 0 4px 18px rgba(80,50,20,0.25);
+}
+.nova-movel.com-voz { padding-bottom: 48vh; }
 @media (max-width: 699px) {
   body { font-size: 16px; }
   #topo-titulo { left: 108px; right: 12px; text-align: left; font-size: 20px; }
@@ -479,7 +528,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   'use strict';
 
   /* ======================= CONFIGURAÇÃO ======================= */
-  var VERSAO = '3.0';
+  var VERSAO = '3.1';
   var CHAVE = 'pastelaria-encomendas-v1';
 
   // Épocas: as encomendas de cada época ficam separadas (cada uma com o seu pedido aos pasteleiros e as suas vendas)
@@ -801,6 +850,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     detalheId = null;
     detalhePedId = null;
     aoConfirmar = null;
+    if (voz) voz.continuar = false;
   }
 
   function mensagem(titulo, texto) {
@@ -826,6 +876,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   function ecraEstreito() { return (window.innerWidth || document.documentElement.clientWidth) < 700; }
 
   function ir(nome) {
+    if (nome !== 'nova' && (voz.ativa || voz.rec)) vozDesligar(true);
     ecra = nome;
     $('topo-voltar').className = nome === 'menu' ? 'escondido' : '';
     $('topo-voltar').innerHTML = (nome === 'nova' && nova && nova.tipo === 'pedido') ? '&lsaquo; Voltar' : '&lsaquo; Menu';
@@ -947,6 +998,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       nova = { id: null, num: null, nome: '', tel: '', dia: null, notas: '', itens: [] };
     }
     novaAlterada = false;
+    vozReset();
     ir('nova');
   }
 
@@ -957,6 +1009,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     if (editar && g) nova = { tipo: 'pedido', id: g.id, notas: g.notas || '', itens: copiarItens(g.itens) };
     else nova = { tipo: 'pedido', id: null, notas: '', itens: [] };
     novaAlterada = false;
+    vozReset();
     ir('nova');
   }
 
@@ -997,7 +1050,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     if (!nova.itens.length) return '<div class="vazio">Toca nos produtos à esquerda para os adicionar.</div>';
     var h = '';
     for (var k = 0; k < nova.itens.length; k++) {
-      h += '<div class="item"><div class="item-txt">' + htmlItem(nova.itens[k]) + '</div>' +
+      h += '<div class="item' + (voz.tocados.indexOf(nova.itens[k]) >= 0 ? ' voz-novo' : '') + '"><div class="item-txt">' + htmlItem(nova.itens[k]) + '</div>' +
         '<button class="mini" data-a="item-menos" data-v="' + k + '">&minus;</button>' +
         '<button class="mini" data-a="item-mais" data-v="' + k + '">+</button>' +
         '<button class="mini x" data-a="item-tirar" data-v="' + k + '">&times;</button></div>';
@@ -1028,14 +1081,17 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
       // telemóvel: tudo numa coluna, com os botões fixos em baixo
       h = '<div class="nova-movel">' + cliente + '<div id="nova-prod">' + htmlProdutos() + '</div>' + pedido + '</div>' +
         '<div class="barra-movel"><button class="btn" data-a="ver-pedido">Pedido (<span id="barra-n">' + nova.itens.length + '</span>)</button>' +
-        guardar + '</div>';
+        htmlBotaoVoz() + guardar + '</div>' +
+        (Reconhecedor ? '<div id="voz-caixa" class="voz-caixa voz-movel escondido"></div>' : '');
     } else {
       // tablet: produtos à esquerda, pedido à direita
       h = '<div class="nova-prod" id="nova-prod">' + htmlProdutos() + '</div>' +
-        '<div class="nova-painel"><div class="painel-corpo">' + cliente + pedido + '</div>' +
-        '<div class="painel-rodape">' + guardar + '</div></div>';
+        '<div class="nova-painel"><div class="painel-corpo">' +
+        (Reconhecedor ? '<div id="voz-caixa" class="voz-caixa escondido"></div>' : '') + cliente + pedido + '</div>' +
+        '<div class="painel-rodape">' + (Reconhecedor ? '<div class="rodape-linha">' + htmlBotaoVoz() + guardar + '</div>' : guardar) + '</div></div>';
     }
     $('ecra').innerHTML = h;
+    renderVoz();
   }
 
   function atualizarPedido() {
@@ -1057,15 +1113,12 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   function guardarNova() {
     lerCampos();
     if (nova.tipo === 'pedido') { guardarPedido(); return; }
-    var faltas = [];
-    if (!apara(nova.nome)) faltas.push('o nome do cliente');
-    if (!nova.dia) faltas.push('o dia de levantamento');
-    if (!nova.itens.length) faltas.push('pelo menos um produto');
+    var faltas = faltasNova();
     if (faltas.length) {
-      var txt = faltas.length === 1 ? faltas[0] : faltas.slice(0, -1).join(', ') + ' e ' + faltas[faltas.length - 1];
-      mensagem('Falta preencher', 'Falta ' + txt + '.');
+      mensagem('Falta preencher', 'Falta ' + juntarFaltas(faltas) + '.');
       return;
     }
+    vozAoGuardar();
     var enc = nova.id ? acharEnc(nova.id) : null, editada = !!enc;
     if (!enc) {
       dados.seq = Math.max(dados.seq || 0, maiorNum(dados.encomendas)) + 1;
@@ -1090,7 +1143,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     h += '</div><div class="m-pequeno">Dica: escreve o Nº ' + enc.num + ' na caixa ou no talão.</div>';
     h += '<div class="m-botoes"><button class="btn" data-a="pos-menu">Menu</button>' +
       '<button class="btn" data-a="pos-lista">Ver encomendas</button>' +
-      '<button class="btn verde" data-a="pos-nova">Nova encomenda</button></div>';
+      '<button class="btn verde" data-a="pos-nova">' + (voz.continuar ? '&#x1F3A4; ' : '') + 'Nova encomenda</button></div>';
     abrirModal(h);
   }
 
@@ -1140,6 +1193,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
   function guardarPedido() {
     var g = pedidoGeral(), agora = new Date().getTime(), notas = apara(nova.notas), editado = !!nova.id, k;
     if (!editado && !nova.itens.length) { mensagem('Falta preencher', 'Escolhe pelo menos um produto.'); return; }
+    vozAoGuardar();
     if (editado && g) {
       // a editar o pedido todo: fica exatamente como está no ecrã
       g.itens = copiarItens(nova.itens);
@@ -1170,7 +1224,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     }
     h += '<div class="m-botoes"><button class="btn" data-a="pos-menu">Menu</button>' +
       '<button class="btn" data-a="pos-past">Ver pedido</button>' +
-      '<button class="btn verde" data-a="pos-ped-novo">Acrescentar mais</button></div>';
+      '<button class="btn verde" data-a="pos-ped-novo">' + (voz.continuar ? '&#x1F3A4; ' : '') + 'Acrescentar mais</button></div>';
     abrirModal(h);
   }
 
@@ -1782,11 +1836,834 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     $('ecra').innerHTML = h + '</div>';
   }
 
+  /* ======================= ENCOMENDAS POR VOZ ======================= */
+  // Usa o reconhecimento de voz do navegador (Chrome no Android, Safari recente).
+  // No iPad com iOS 9 não existe: o botão do microfone simplesmente não aparece.
+  // A app só ouve e preenche; a encomenda só é guardada quando se diz «adicionar».
+  var Reconhecedor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+  // Como se dizem os produtos (sem acentos e no singular). A frase mais comprida ganha:
+  // "pão de ló de ovos moles" é Pão de Ló de Ovos Moles e não Tigelas ("ovos moles").
+  var VOZ_PRODUTOS = [
+    ['pdl', null, 'pao de lo|pao de lo tradicional|pao de lo simples|pao de lo normal'],
+    ['pdl-om', null, 'pao de lo de ovo mole|pao de lo ovo mole|pao de lo com ovo mole'],
+    ['pdl-choc', null, 'pao de lo de chocolate|pao de lo chocolate|pao de lo com chocolate'],
+    ['br', null, 'bolo rei|bolo rei tradicional|bolo de rei|bolo rei normal|bolo rei sem chila|bolo rei tradicional sem chila'],
+    ['br-chila', null, 'bolo rei com chila|bolo rei tradicional com chila|bolo rei de chila'],
+    ['bre', null, 'bolo rei escangalhado|bolo escangalhado|escangalhado|bolo rei escangalhado sem chila|escangalhado sem chila'],
+    ['bre-chila', null, 'bolo rei escangalhado com chila|bolo escangalhado com chila|escangalhado com chila|escangalhado de chila'],
+    ['br-choc', null, 'bolo rei de chocolate|bolo rei chocolate|bolo rei com chocolate'],
+    ['rainha', null, 'bolo rainha|bolo rei rainha|rainha'],
+    ['tronco', null, 'tronco|tronco de natal'],
+    ['bolacha', null, 'bolo de bolacha|bolo bolacha|bolacha'],
+    ['bolo-laranja', null, 'bolo de laranja|bolo laranja'],
+    ['torta-noz', null, 'torta de noz|torta noz'],
+    ['torta-camadas', null, 'torta de camada|torta camada'],
+    ['tranca', null, 'tranca|tranca de amendoa|tranca amendoa'],
+    ['profiteroles', null, 'profiterole|profiterol|profiteroli'],
+    ['molotofe', null, 'molotofe|molotof|molotov|molotofo'],
+    ['pudim', null, 'pudim'],
+    ['ambrosio', null, 'ambrosio|ambrosia'],
+    ['tarte-frutas', 'Morango', 'tarte de morango|tarte morango|tarte com morango'],
+    ['tarte-frutas', 'Frutas Variadas', 'tarte de fruta|tarte fruta|tarte de fruta variada|tarte fruta variada|tarte de fruta sortida|tarte de fruta mista'],
+    ['tarte-flan', null, 'tarte de flan|tarte flan'],
+    ['tigelas', null, 'tigela|tijela|tigela de ovo mole|tijela de ovo mole|tigelinha|tigelinha de ovo mole|ovo mole'],
+    ['rabanadas', null, 'rabanada'],
+    ['sortido', null, 'sortido|doce sortido|sortido de doce'],
+    ['doces-brancos', null, 'doce branco'],
+    ['hungaras', null, 'hungara'],
+    ['macapaes', null, 'macapao|massapao'],
+    ['brigadeiros', null, 'brigadeiro'],
+    ['cacete', null, 'cacete'],
+    ['cacete-rabanadas', null, 'cacete de rabanada|cacete para rabanada|cacete rabanada|cacete das rabanada'],
+    ['bola-carne', null, 'bola de carne|bola carne']
+  ];
+
+  var VOZ_NUM = {
+    zero: 0, um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9,
+    dez: 10, onze: 11, doze: 12, treze: 13, catorze: 14, quatorze: 14, quinze: 15, dezasseis: 16, dezesseis: 16,
+    dezassete: 17, dezessete: 17, dezoito: 18, dezanove: 19, dezenove: 19, vinte: 20, trinta: 30, quarenta: 40,
+    cinquenta: 50, sessenta: 60, setenta: 70, oitenta: 80, noventa: 90, cem: 100, cento: 100,
+    duzentos: 200, duzentas: 200, trezentos: 300, trezentas: 300, quatrocentos: 400, quatrocentas: 400,
+    quinhentos: 500, quinhentas: 500, seiscentos: 600, seiscentas: 600, setecentos: 700, setecentas: 700,
+    oitocentos: 800, oitocentas: 800, novecentos: 900, novecentas: 900
+  };
+
+  function vozLista(s) { var o = {}, l = s.split(' '); for (var k = 0; k < l.length; k++) o[l[k]] = true; return o; }
+  var VOZ_KG = vozLista('kg kgs quilo kilo quilograma kilograma');
+  var VOZ_G = vozLista('g gr grs grama');
+  var VOZ_LIGA = vozLista('de da do das dos e com sem para');
+  // comandos ditos sozinhos
+  var VOZ_GUARDAR = vozLista('adicionar adiciona adicione adicionem guardar guarda guarde gravar grava grave confirmar confirma confirmo');
+  var VOZ_ENCHE = vozLista('ok okay pronto entao agora ja sim podes pode por favor faz fazer a o e isso esta certo bem muito obrigado obrigada encomenda pedido la vamos vou quero fica assim');
+  var VOZ_CMD = {
+    parar: vozLista('parar|para|pare|desligar|desliga|desligar microfone|desliga microfone|stop|chega|parar de ouvir|para de ouvir'.replace(/ /g, '_').replace(/\|/g, ' ')),
+    desfazer: vozLista('desfazer|desfaz|desfaca|anular|anula|enganei me|enganei|volta atras|voltar atras'.replace(/ /g, '_').replace(/\|/g, ' ')),
+    ultimo: vozLista('tira ultimo|tirar ultimo|tire ultimo|apaga ultimo|apagar ultimo|apague ultimo|retira ultimo|retirar ultimo|remove ultimo|remover ultimo|tira ultima|apaga ultima|tira ultimo produto|apaga ultimo produto|tirar ultimo produto|apagar ultimo produto'.replace(/ /g, '_').replace(/\|/g, ' ')),
+    limpar: vozLista('limpar|limpa|limpar tudo|limpa tudo|apagar tudo|apaga tudo|comecar de novo|comeca de novo|recomecar'.replace(/ /g, '_').replace(/\|/g, ' '))
+  };
+  var VOZ_TIRA = vozLista('tira tirar tire retira retirar remove remover apaga apagar apague cancela cancelar');
+  var VOZ_ARTIGO = vozLista('o a os as esse essa esses essas aquele aquela');
+  var VOZ_TEL = vozLista('telefone telemovel numero contacto contato tel tlm tlf telef');
+  var VOZ_NOTA = vozLista('nota obs observacao');
+  var VOZ_SEMANA = vozLista('segunda terca quarta quinta sexta sabado domingo');
+  // palavras que acabam um nome ("Maria Silva quer dois pães de ló")
+  var VOZ_PARA_NOME = vozLista('dia hoje amanha depois quer queria quero vai vem leva levar levanta levantar pede pediu precisa ' +
+    'encomenda encomendou para com sem mais tambem adicionar adiciona mete meter poe junta acrescenta nota obs observacao ' +
+    'unidade kg quilo meio meia duzia quarto dezembro janeiro natal vespera consoada nome cliente telefone telemovel numero contacto ' +
+    'tira tirar apaga apagar e que ok pronto segunda terca quarta quinta sexta sabado domingo feira manha tarde noite');
+  // palavras que não vale a pena dizer que não se perceberam
+  var VOZ_IGNORA = vozLista('de do da dos das com o a os as e para no na nos nas em que quero queria quer mais tambem ok okay pronto ' +
+    'entao agora sim ja tudo encomenda pedido levantamento levantar vai ser fica cliente por favor adicionar adiciona mete meter poe ' +
+    'junta acrescenta acrescentar cada isso esse essa ai la aqui eh ah hum bem certo dia ola bom boa tarde noite manha obrigado obrigada ' +
+    'precisa leva levar pede pediu vou fazer queriamos queremos uns umas so');
+
+  function singular(w) {
+    if (w.length <= 3) return w;
+    if (/(aes|oes)$/.test(w)) return w.slice(0, -3) + 'ao';
+    if (/ins$/.test(w)) return w.slice(0, -3) + 'im';
+    if (/zes$/.test(w)) return w.slice(0, -2);
+    if (/[^s]s$/.test(w)) return w.slice(0, -1);
+    return w;
+  }
+
+  var VOZ_FRASES = [], VOZ_VOCAB = {};
+  (function () {
+    for (var k = 0; k < VOZ_PRODUTOS.length; k++) {
+      var fs = VOZ_PRODUTOS[k][2].split('|');
+      for (var j = 0; j < fs.length; j++) {
+        var w = fs[j].split(' ');
+        for (var x = 0; x < w.length; x++) { w[x] = singular(w[x]); if (!VOZ_LIGA[w[x]]) VOZ_VOCAB[w[x]] = true; }
+        VOZ_FRASES.push({ p: VOZ_PRODUTOS[k][0], v: VOZ_PRODUTOS[k][1], w: w });
+      }
+    }
+    VOZ_FRASES.sort(function (a, b) { return b.w.length - a.w.length; });
+  })();
+
+  // ---------- partir o texto em palavras, números e pesos ----------
+  function vozTokens(texto) {
+    var t = String(texto || '');
+    // frações e datas com barra: 1/2 = meio, 3/4, 31/12 = dia 31 de dezembro
+    t = t.replace(/(\d+)\s*\/\s*(\d+)/g, function (m, a, b) {
+      var na = +a, nb = +b;
+      if (nb === 12 && na >= 1 && na <= 31) return ' dia ' + na + ' de dezembro ';
+      if (nb === 1 && na >= 1 && na <= 31) return ' dia ' + na + ' de janeiro ';
+      return nb ? ' ' + String(Math.round(na / nb * 1000) / 1000) + ' ' : m;
+    });
+    t = t.replace(/(\d)\s*[\u00ba\u00aa\u00b0]/g, '$1').replace(/\u00bd/g, ' meio ');
+    t = t.replace(/(\d)(kgs?|grs?|g)(?![a-z\u00e0-\u00ff])/gi, '$1 $2');
+    var re = /(\d+(?:[.,]\d+)?)|([^\s\d,;.!?:"\u00ab\u00bb()\[\]]+)|([,;.!?:])/g, m, tk = [];
+    while ((m = re.exec(t))) {
+      if (m[1]) {
+        tk.push({ k: 'n', v: parseFloat(m[1].replace(',', '.')), d: /^\d+$/.test(m[1]) ? m[1] : null, o: m[1] });
+      } else if (m[2]) {
+        var partes = m[2].split('-'), norm = semAcentos(m[2]).split('-');
+        for (var k = 0; k < partes.length; k++) {
+          var s = norm[k].replace(/[^a-z0-9]/g, '');
+          if (s) tk.push({ k: 'w', s: s, b: singular(s), o: partes[k] });
+        }
+      } else {
+        tk.push({ k: 'sep', o: m[3] });
+      }
+    }
+    return vozPesos(vozNumeros(tk));
+  }
+
+  function eNumPal(t) { return t && t.k === 'w' && VOZ_NUM.hasOwnProperty(t.s); }
+  function ePal(t, b) { return !!(t && t.k === 'w' && !t.usado && t.b === b); }
+  function eInteiro(t) { return !!(t && t.k === 'n' && !t.usado && t.v === Math.floor(t.v)); }
+
+  // "trinta e um" -> 31, "setecentos e cinquenta" -> 750
+  function vozNumeros(tk) {
+    var r = [], i = 0;
+    while (i < tk.length) {
+      var t = tk[i];
+      if (!eNumPal(t)) { r.push(t); i++; continue; }
+      var v = VOZ_NUM[t.s], o = [t.o], j = i + 1;
+      while (tk[j] && tk[j].k === 'w' && tk[j].s === 'e' && eNumPal(tk[j + 1])) {
+        var v2 = VOZ_NUM[tk[j + 1].s];
+        var cent = v >= 100 && v % 100 === 0 && v2 < 100;
+        var dez = v % 100 >= 20 && v % 10 === 0 && v2 < 10 && v2 > 0;
+        if (!cent && !dez) break;
+        v += v2; o.push(tk[j].o, tk[j + 1].o); j += 2;
+      }
+      r.push({ k: 'n', v: v, d: String(v), o: o.join(' '), pal: true });
+      i = j;
+    }
+    return r;
+  }
+
+  // "1 kg e meio", "quilo e meio", "meio quilo", "500 gramas", "três quartos" -> um só peso em kg
+  function vozPesos(tk) {
+    var r = [], i = 0;
+    function eKg(t) { return t && t.k === 'w' && VOZ_KG[t.b]; }
+    function eG(t) { return t && t.k === 'w' && VOZ_G[t.b]; }
+    function eMeio(t) { return t && t.k === 'w' && (t.b === 'meio' || t.b === 'meia'); }
+    function e(t) { return t && t.k === 'w' && t.s === 'e'; }
+    while (i < tk.length) {
+      var t = tk[i], a = tk[i + 1], b = tk[i + 2], c = tk[i + 3], v = null, n = 0;
+      if (t.k === 'n' && eKg(a) && e(b) && eMeio(c)) { v = t.v + 0.5; n = 4; }
+      else if (t.k === 'n' && eKg(a) && e(b) && c && c.k === 'n' && c.v >= 50 && c.v < 1000) { v = t.v + c.v / 1000; n = eG(tk[i + 4]) ? 5 : 4; }
+      else if (t.k === 'n' && eKg(a)) { v = t.v; n = 2; }
+      else if (t.k === 'n' && e(a) && eMeio(b) && eKg(c)) { v = t.v + 0.5; n = 4; }
+      else if (t.k === 'n' && eG(a) && t.v >= 10) { v = t.v / 1000; n = 2; }
+      else if (t.k === 'n' && a && a.k === 'w' && a.b === 'quarto') {
+        v = t.v * 0.25; n = 2;
+        if (ePal(tk[i + 2], 'de') && eKg(tk[i + 3])) n = 4; else if (eKg(tk[i + 2])) n = 3;
+      }
+      else if (t.k === 'w' && t.b === 'quarto' && ePal(a, 'de') && eKg(b)) { v = 0.25; n = 3; }
+      else if (eKg(t) && e(a) && eMeio(b)) { v = 1.5; n = 3; }
+      else if (eMeio(t) && eKg(a)) { v = 0.5; n = 2; }
+      else if (eKg(t)) { v = 1; n = 1; }
+      if (n && v > 0 && v < 100) {
+        var o = [];
+        for (var k = i; k < i + n; k++) o.push(tk[k].o);
+        r.push({ k: 'kg', v: Math.round(v * 1000) / 1000, o: o.join(' ') });
+        i += n;
+      } else { r.push(t); i++; }
+    }
+    return r;
+  }
+
+  function vozProdutoEm(tk, i) {
+    for (var k = 0; k < VOZ_FRASES.length; k++) {
+      var f = VOZ_FRASES[k], ok = true;
+      for (var j = 0; j < f.w.length; j++) {
+        var t = tk[i + j];
+        if (!t || t.k !== 'w' || t.usado || t.b !== f.w[j]) { ok = false; break; }
+      }
+      if (ok) return { p: f.p, v: f.v, n: f.w.length };
+    }
+    return null;
+  }
+
+  function vozChila(pid, chila) {
+    if (chila === true) { if (pid === 'br') return 'br-chila'; if (pid === 'bre') return 'bre-chila'; }
+    if (chila === false) { if (pid === 'br-chila') return 'br'; if (pid === 'bre-chila') return 'bre'; }
+    return pid;
+  }
+
+  // o que vem logo a seguir ao nome do produto: "de 1,5 kg", "de quilo e meio", "com chila", "à unidade", "cada"
+  function vozDepois(tk, i, it, pid) {
+    var P = PROD[pid];
+    while (i < tk.length) {
+      var t = tk[i], t1 = tk[i + 1];
+      if (!t || t.usado) break;
+      if (t.k === 'kg') { it.kg = t.v; i++; continue; }
+      if (t.k === 'w' && (t.b === 'de' || t.b === 'com') && t1 && !t1.usado && t1.k === 'kg') { it.kg = t1.v; i += 2; continue; }
+      if (t.k === 'w' && t.b === 'de' && t1 && !t1.usado && t1.k === 'n' && !vozProdutoEm(tk, i + 2) &&
+        (P.modo === 'kg' || t1.v >= 50)) {
+        var v = t1.v, j = i + 2;
+        if (ePal(tk[j], 'e') && (ePal(tk[j + 1], 'meio') || ePal(tk[j + 1], 'meia'))) { v += 0.5; j += 2; }
+        it.kg = v >= 50 ? v / 1000 : v; i = j; continue;
+      }
+      if (ePal(t, 'de') && (ePal(t1, 'meio') || ePal(t1, 'meia'))) { it.kg = 0.5; i += 2; continue; }
+      if ((ePal(t, 'com') || ePal(t, 'de')) && ePal(t1, 'chila')) { it.chila = true; i += 2; continue; }
+      if (ePal(t, 'sem') && ePal(t1, 'chila')) { it.chila = false; i += 2; continue; }
+      if (ePal(t, 'cada')) { i++; continue; }
+      if (ePal(t, 'unidade') || ePal(t, 'un')) { it.un = true; i++; continue; }
+      if (ePal(t, 'a') && (ePal(t1, 'unidade') || ePal(t1, 'peca'))) { it.un = true; i += 2; continue; }
+      if (ePal(t, 'ao') && ePal(t1, 'peso')) { i += 2; continue; }
+      break;
+    }
+    return i;
+  }
+
+  function vozMes(t) { return t && t.k === 'w' ? (t.b === 'dezembro' ? 12 : (t.b === 'janeiro' ? 1 : 0)) : 0; }
+
+  function vozResolverDia(d, mes, ep) {
+    var achados = [], k;
+    for (k = 0; k < DIAS.length; k++) {
+      var dt = lerData(DIAS[k].id);
+      if (dt && dt.getDate() === d && (!mes || dt.getMonth() + 1 === mes)) achados.push(DIAS[k]);
+    }
+    for (k = 0; k < achados.length; k++) { if (achados[k].epoca === ep) return { id: achados[k].id }; }
+    if (achados.length) return { id: achados[0].id, outra: achados[0].epoca };
+    return { erro: d + (mes === 12 ? ' de dezembro' : (mes === 1 ? ' de janeiro' : '')) };
+  }
+
+  function vozDiaPorData(dt, ep) {
+    var id = dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate());
+    if (DIA[id]) return DIA[id].epoca === ep ? { id: id } : { id: id, outra: DIA[id].epoca };
+    return { erro: dt.getDate() + ' ' + MESES_CURTOS[dt.getMonth()] };
+  }
+
+  function vozCapital(t) {
+    if (VOZ_LIGA[t.s]) return t.o.toLowerCase();
+    return t.o.charAt(0).toUpperCase() + t.o.slice(1);
+  }
+
+  // lê um nome a partir de i: "Maria da Silva", "Dona Rosa"
+  function vozLerNome(tk, i) {
+    var pal = [], j = i;
+    while (j < tk.length && pal.length < 6) {
+      var t = tk[j];
+      if (!t || t.k !== 'w' || t.usado || vozProdutoEm(tk, j) || VOZ_VOCAB[t.b]) break;
+      if (VOZ_LIGA[t.s] || t.s === 'e') {
+        var s = tk[j + 1];
+        if (!pal.length || !s || s.k !== 'w' || s.usado || VOZ_PARA_NOME[s.b] || VOZ_VOCAB[s.b] || vozProdutoEm(tk, j + 1)) break;
+        pal.push(t); j++; continue;
+      }
+      if (VOZ_PARA_NOME[t.b]) break;
+      pal.push(t); j++;
+    }
+    return { fim: j, pal: pal };
+  }
+
+  function vozJuntar(l) {
+    var s = '';
+    for (var k = 0; k < l.length; k++) {
+      var t = l[k];
+      if (t.k === 'sep') { if (t.o !== ':') s += t.o; continue; }
+      s += (s ? ' ' : '') + t.o;
+    }
+    return apara(s);
+  }
+
+  function vozCompararCmd(palavras, lista) { return !!lista[palavras.join('_')]; }
+
+  // ---------- perceber uma frase ----------
+  // ctx: { tipo: 'enc'|'pedido', epoca, temNome, ultimo, semPeso, hoje }
+  function interpretarFala(texto, ctx) {
+    var tk = vozTokens(texto), n = tk.length, i, j, k, t;
+    var r = { comando: null, nome: null, tel: null, dia: null, notas: null, itens: [], remover: [], tirarUltimo: false,
+      limpar: false, avisos: [], naoPercebi: [], guardarDepois: false, ultimo: ctx.ultimo || null, semPeso: ctx.semPeso || null };
+    var pedido = ctx.tipo === 'pedido';
+
+    // 1) comandos ditos sozinhos: «adicionar», «parar», «desfazer», «tira o último», «apagar tudo»
+    var ws = [], soPal = true;
+    for (i = 0; i < n; i++) {
+      if (tk[i].k === 'w') { if (!VOZ_ENCHE[tk[i].b]) ws.push(tk[i].b); } else if (tk[i].k !== 'sep') soPal = false;
+    }
+    if (soPal) {
+      var tudoGuardar = ws.length > 0;
+      for (i = 0; i < ws.length; i++) { if (!VOZ_GUARDAR[ws[i]]) tudoGuardar = false; }
+      if (tudoGuardar) { r.comando = 'guardar'; return r; }
+      if (vozCompararCmd(ws, VOZ_CMD.parar)) { r.comando = 'parar'; return r; }
+      if (vozCompararCmd(ws, VOZ_CMD.desfazer)) { r.comando = 'desfazer'; return r; }
+      if (vozCompararCmd(ws, VOZ_CMD.ultimo)) { r.tirarUltimo = true; return r; }
+      if (vozCompararCmd(ws, VOZ_CMD.limpar)) { r.limpar = true; return r; }
+    }
+    // «... adicionar» no fim de uma frase com mais coisas: não guarda logo (primeiro é preciso verificar)
+    for (i = n - 1; i >= 0; i--) {
+      t = tk[i];
+      if (t.k === 'sep' || (t.k === 'w' && VOZ_ENCHE[t.b])) continue;
+      if (t.k === 'w' && VOZ_GUARDAR[t.b]) { t.usado = true; r.guardarDepois = true; }
+      break;
+    }
+
+    // 2) notas: tudo o que vem depois de «notas»
+    for (i = 0; i < n; i++) {
+      if (tk[i].k === 'w' && VOZ_NOTA[tk[i].b]) {
+        var resto = tk.slice(i + 1);
+        while (resto.length && (resto[0].k === 'sep' || ePal(resto[0], 'e') || ePal(resto[0], 'que'))) resto.shift();
+        for (j = i; j < n; j++) tk[j].usado = true;
+        if (resto.length) r.notas = vozJuntar(resto);
+        break;
+      }
+    }
+
+    // 3) tirar produtos: «tira os brigadeiros», «tira um pão de ló», «sem tigelas»
+    for (i = 0; i < n; i++) {
+      t = tk[i];
+      if (t.usado || t.k !== 'w' || !(VOZ_TIRA[t.b] || t.b === 'sem')) continue;
+      j = i + 1;
+      while (tk[j] && tk[j].k === 'w' && VOZ_ARTIGO[tk[j].b]) j++;
+      if (t.b !== 'sem' && (ePal(tk[j], 'ultimo') || ePal(tk[j], 'ultima'))) {
+        r.tirarUltimo = true;
+        j++; if (ePal(tk[j], 'produto')) j++;
+        for (k = i; k < j; k++) tk[k].usado = true;
+        continue;
+      }
+      var q = null;
+      if (eInteiro(tk[j]) && t.b !== 'sem') { q = tk[j].v; j++; }
+      var pm = vozProdutoEm(tk, j);
+      if (!pm) continue;
+      var rm = { kg: null, chila: null };
+      var fim = vozDepois(tk, j + pm.n, rm, pm.p);
+      r.remover.push({ p: vozChila(pm.p, rm.chila), v: pm.v, q: q, kg: rm.kg != null ? arred(rm.kg) : null });
+      for (k = i; k < fim; k++) tk[k].usado = true;
+    }
+
+    if (!pedido) {
+      // 4) dia de levantamento
+      for (i = 0; i < n; i++) {
+        t = tk[i];
+        if (t.usado) continue;
+        var d = null, mes = 0, ate = i, temDia = false, a = tk[i + 1];
+        if (ePal(t, 'dia') && eInteiro(a) && a.v >= 1 && a.v <= 31) { d = a.v; ate = i + 1; temDia = true; }
+        else if (ePal(t, 'dia') && ePal(a, 'primeiro')) { d = 1; ate = i + 1; temDia = true; }
+        else if (eInteiro(t) && t.v >= 1 && t.v <= 31) { d = t.v; }
+        else if (ePal(t, 'primeiro')) { d = 1; }
+        if (d !== null) {
+          j = ate + 1;
+          if (ePal(tk[j], 'de')) j++;
+          if (vozMes(tk[j])) { mes = vozMes(tk[j]); ate = j; }
+          if (temDia || mes) {
+            r.dia = vozResolverDia(d, mes, ctx.epoca);
+            for (k = i; k <= ate; k++) tk[k].usado = true;
+            if (ePal(tk[i - 1], 'o') || ePal(tk[i - 1], 'no') || ePal(tk[i - 1], 'para')) tk[i - 1].usado = true;
+            continue;
+          }
+        }
+        var hoje = ctx.hoje || new Date(), dt = null, fimD = i;
+        if (ePal(t, 'hoje')) dt = hoje;
+        else if (ePal(t, 'amanha')) dt = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1);
+        else if (ePal(t, 'depois') && ePal(a, 'de') && ePal(tk[i + 2], 'amanha')) { dt = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 2); fimD = i + 2; }
+        if (dt) { r.dia = vozDiaPorData(dt, ctx.epoca); for (k = i; k <= fimD; k++) tk[k].usado = true; continue; }
+        var fest = null;
+        if ((ePal(t, 'vespera') && ePal(a, 'de') && ePal(tk[i + 2], 'natal'))) { fest = [24, 12]; fimD = i + 2; }
+        else if (ePal(t, 'consoada')) { fest = [24, 12]; }
+        else if (ePal(t, 'dia') && ePal(a, 'de') && ePal(tk[i + 2], 'natal')) { fest = [25, 12]; fimD = i + 2; }
+        else if (ePal(t, 'vespera') && ePal(a, 'de') && ePal(tk[i + 2], 'ano')) { fest = [31, 12]; fimD = i + 2; if (ePal(tk[i + 3], 'novo')) fimD++; }
+        else if (ePal(t, 'passagem') && ePal(a, 'de') && ePal(tk[i + 2], 'ano')) { fest = [31, 12]; fimD = i + 2; }
+        else if (ePal(t, 'dia') && ePal(a, 'de') && ePal(tk[i + 2], 'ano') && ePal(tk[i + 3], 'novo')) { fest = [1, 1]; fimD = i + 3; }
+        if (fest) { r.dia = vozResolverDia(fest[0], fest[1], ctx.epoca); for (k = i; k <= fimD; k++) tk[k].usado = true; continue; }
+        if (t.k === 'w' && VOZ_SEMANA[t.b]) {
+          var achado = null, outro = null;
+          for (k = 0; k < DIAS.length; k++) {
+            if (semAcentos(DIAS[k].semana) !== t.b) continue;
+            if (DIAS[k].epoca === ctx.epoca) { achado = DIAS[k]; break; }
+            if (!outro) outro = DIAS[k];
+          }
+          r.dia = achado ? { id: achado.id } : (outro ? { id: outro.id, outra: outro.epoca } : { erro: t.o });
+          t.usado = true;
+          if (ePal(a, 'feira')) a.usado = true;
+          if (ePal(tk[i - 1], 'na') || ePal(tk[i - 1], 'para') || ePal(tk[i - 1], 'a')) tk[i - 1].usado = true;
+        }
+      }
+
+      // 5) telefone: «telefone 912 345 678», ou 9 algarismos seguidos começados por 9 ou 2
+      for (i = 0; i < n; i++) {
+        t = tk[i];
+        var comChave = t.k === 'w' && !t.usado && VOZ_TEL[t.b];
+        j = comChave ? i + 1 : i;
+        if (comChave) { while (tk[j] && tk[j].k === 'w' && !tk[j].usado && (VOZ_LIGA[tk[j].b] || VOZ_ARTIGO[tk[j].b] || tk[j].b === 'cliente' || tk[j].b === 'e')) j++; }
+        else if (!eInteiro(t) || (i > 0 && eInteiro(tk[i - 1]))) continue;
+        var dig = '', ini = j;
+        while (eInteiro(tk[j]) && tk[j].d !== null) { dig += tk[j].d; j++; }
+        if (dig.length === 12 && dig.indexOf('351') === 0) dig = dig.slice(3);
+        if ((comChave && dig.length >= 9) || (!comChave && dig.length === 9 && /^[29]/.test(dig))) {
+          r.tel = dig.length === 9 ? dig.slice(0, 3) + ' ' + dig.slice(3, 6) + ' ' + dig.slice(6) : dig;
+          for (k = i; k < j; k++) tk[k].usado = true;
+        } else if (comChave) {
+          r.avisos.push('Não percebi o telefone. Diz os 9 algarismos, por exemplo «telefone 912 345 678».');
+          for (k = i; k < j; k++) tk[k].usado = true;
+        } else { j = ini; }
+      }
+
+      // 6) nome dito com palavra-chave: «nome Maria Silva», «cliente ...», «chama-se ...», «para a Dona Rosa»
+      for (i = 0; i < n; i++) {
+        t = tk[i];
+        if (t.usado || t.k !== 'w') continue;
+        var ini2 = -1, a2 = tk[i + 1];
+        if (t.b === 'nome' || t.b === 'cliente') {
+          ini2 = i + 1;
+          while (tk[ini2] && tk[ini2].k === 'w' && !tk[ini2].usado && /^(e|do|da|de|o|a|cliente|para|ela|dele|dela)$/.test(tk[ini2].b)) ini2++;
+        } else if (t.b === 'chama' && ePal(a2, 'se')) ini2 = i + 2;
+        else if ((t.b === 'para' || t.b === 'encomenda') && a2 && a2.k === 'w' && /^(o|a|da|do|de)$/.test(a2.b) &&
+          tk[i + 2] && tk[i + 2].k === 'w' && /^[A-Z\u00c0-\u00de]/.test(tk[i + 2].o) && !VOZ_PARA_NOME[tk[i + 2].b]) ini2 = i + 2;
+        if (ini2 < 0) continue;
+        var nm = vozLerNome(tk, ini2);
+        if (!nm.pal.length) continue;
+        r.nome = nm.pal.map(vozCapital).join(' ');
+        for (k = i; k < nm.fim; k++) tk[k].usado = true;
+      }
+
+      // 7) nome no início da frase, sem palavra-chave: «Maria Silva, dia 31, ...»
+      if (r.nome === null) {
+        i = 0;
+        while (tk[i] && (tk[i].usado || tk[i].k === 'sep' || (tk[i].k === 'w' && /^(ola|entao|pronto|ok|bom|boa|sim|e|o|a|agora)$/.test(tk[i].b)))) i++;
+        var cand = vozLerNome(tk, i);
+        if (cand.pal.length && (!tk[cand.fim] || tk[cand.fim].k !== 'w' || VOZ_PARA_NOME[tk[cand.fim].b] || tk[cand.fim].usado || vozProdutoEm(tk, cand.fim))) {
+          if (!ctx.temNome) {
+            r.nome = cand.pal.map(vozCapital).join(' ');
+            for (k = i; k < cand.fim; k++) tk[k].usado = true;
+          } else {
+            r.nomeNovo = cand.pal.map(vozCapital).join(' ');
+            for (k = i; k < cand.fim; k++) tk[k].usado = true;
+          }
+        }
+      }
+    }
+
+    // 8) produtos, quantidades e pesos
+    var pend = null, ultimo = r.ultimo, semPeso = r.semPeso, desc = [];
+    function novoPend() { return { q: null, kg: null, un: false, tk: [] }; }
+    function soltarDesc() {
+      var util = false;
+      for (var x = 0; x < desc.length; x++) { if (desc[x].k !== 'w' || !VOZ_IGNORA[desc[x].b]) util = true; }
+      if (util) r.naoPercebi.push(vozJuntar(desc));
+      desc = [];
+    }
+    function fazerItem(pid, v, q, kg, un) {
+      var P = PROD[pid];
+      if (q == null) q = 1;
+      if (q < 1 || q > 999) return null;
+      if (kg != null && !un) return { p: pid, v: v, m: 'kg', kg: arred(kg), q: q };
+      if (P.modo === 'un' || un) return { p: pid, v: v, m: 'un', kg: null, q: q };
+      return null;
+    }
+    function avisoPeso(pid, v) { return 'Falta o peso de ' + nomeItem({ p: pid, v: v }) + '. Diz, por exemplo, «de 1 kg».'; }
+    function fecharPend() {
+      if (!pend) return;
+      var p = pend;
+      pend = null;
+      if (p.kg != null && semPeso) {
+        var it0 = fazerItem(semPeso.p, semPeso.v, p.q != null ? p.q : semPeso.q, p.kg, false);
+        if (it0) {
+          r.itens.push(it0);
+          var ia = r.avisos.indexOf(avisoPeso(semPeso.p, semPeso.v));
+          if (ia >= 0) r.avisos.splice(ia, 1);
+          ultimo = { p: semPeso.p, v: semPeso.v };
+          semPeso = null;
+          return;
+        }
+      }
+      if (p.kg != null && ultimo) {
+        var it1 = fazerItem(ultimo.p, ultimo.v, p.q, p.kg, false);
+        if (it1) { r.itens.push(it1); return; }
+      }
+      r.naoPercebi.push(vozJuntar(p.tk));
+    }
+    function fechar() {
+      if (pend && pend.kg == null && desc.length) { desc = pend.tk.concat(desc); pend = null; }
+      soltarDesc();
+      fecharPend();
+    }
+    for (i = 0; i < n;) {
+      t = tk[i];
+      if (t.usado || t.k === 'sep') { fechar(); i++; continue; }
+      var pr = vozProdutoEm(tk, i);
+      if (pr) {
+        soltarDesc();
+        var it = { kg: pend ? pend.kg : null, chila: null, un: pend ? pend.un : false }, qq = pend ? pend.q : null;
+        pend = null;
+        i = vozDepois(tk, i + pr.n, it, pr.p);
+        var pid = vozChila(pr.p, it.chila), item = fazerItem(pid, pr.v, qq, it.kg, it.un);
+        if (item) { r.itens.push(item); semPeso = null; }
+        else if (qq != null && (qq < 1 || qq > 999)) { r.avisos.push('Quantidade estranha para ' + nomeItem({ p: pid, v: pr.v }) + ': ' + qq + '.'); }
+        else { semPeso = { p: pid, v: pr.v, q: qq == null ? 1 : qq }; r.avisos.push(avisoPeso(pid, pr.v)); }
+        ultimo = { p: pid, v: pr.v };
+        continue;
+      }
+      if (t.k === 'n') {
+        if (desc.length) fechar();
+        if (pend && pend.q != null && pend.kg == null && ePal(tk[i - 1], 'de')) {   // "um de 1,5"
+          var pv = t.v, jj = i + 1;
+          if (ePal(tk[jj], 'e') && (ePal(tk[jj + 1], 'meio') || ePal(tk[jj + 1], 'meia'))) { pv += 0.5; jj += 2; }
+          pend.kg = pv >= 50 ? pv / 1000 : pv; pend.tk.push(t); i = jj; continue;
+        }
+        if (pend && (pend.q != null || pend.kg != null)) fecharPend();
+        pend = pend || novoPend();
+        if (ePal(tk[i + 1], 'duzia')) { pend.q = t.v * 12; pend.tk.push(t, tk[i + 1]); i += 2; continue; }
+        if (t.v !== Math.floor(t.v)) pend.kg = t.v; else pend.q = t.v;
+        pend.tk.push(t); i++; continue;
+      }
+      if (t.k === 'kg') {
+        if (desc.length) fechar();
+        if (pend && pend.kg != null) fecharPend();
+        pend = pend || novoPend();
+        pend.kg = t.v; pend.tk.push(t); i++; continue;
+      }
+      // palavras
+      if (t.b === 'meia' && ePal(tk[i + 1], 'duzia')) { soltarDesc(); if (pend) fecharPend(); pend = novoPend(); pend.q = 6; pend.tk.push(t, tk[i + 1]); i += 2; continue; }
+      if (t.b === 'duzia') { soltarDesc(); pend = pend || novoPend(); if (pend.q == null) pend.q = 12; pend.tk.push(t); i++; continue; }
+      if ((t.b === 'unidade' || t.b === 'un') && pend) { pend.un = true; pend.tk.push(t); i++; continue; }
+      if (pend && (t.b === 'de' || t.b === 'e' || VOZ_ARTIGO[t.b])) { pend.tk.push(t); i++; continue; }
+      desc.push(t); i++;
+    }
+    fechar();
+    r.ultimo = ultimo;
+    r.semPeso = semPeso;
+    return r;
+  }
+
+  // ---------- microfone ----------
+  var voz = { ativa: false, rec: null, sessao: 0, lang: 'pt-PT', ouvindo: '', ouvido: '', linhas: [], erro: '',
+    historico: [], tocados: [], semPeso: null, ultimo: null, semFala: 0, falhas: 0, continuar: false, ajuda: true };
+
+  function vozReset() {
+    voz.ouvindo = ''; voz.ouvido = ''; voz.linhas = []; voz.erro = ''; voz.historico = []; voz.tocados = [];
+    voz.semPeso = null; voz.ultimo = null;
+  }
+
+  // Android: com "continuous" o Chrome repete frases; por isso cada frase é uma sessão curta, e volta-se a ligar
+  function juntarResultados(res) {
+    var partes = [];
+    for (var k = 0; k < res.length; k++) {
+      var s = apara(res[k] && res[k][0] ? res[k][0].transcript : '');
+      if (!s) continue;
+      var ult = partes[partes.length - 1];
+      if (ult && s.indexOf(ult) === 0) partes[partes.length - 1] = s;
+      else if (!(ult && ult.indexOf(s) === 0)) partes.push(s);
+    }
+    return partes.join(' ');
+  }
+
+  function vozLigar() {
+    if (!Reconhecedor || voz.ativa || !nova) return;
+    voz.ativa = true; voz.semFala = 0; voz.falhas = 0; voz.erro = ''; voz.ouvindo = '';
+    vozSessao();
+    renderVoz();
+  }
+
+  function vozDesligar(cancelar) {
+    var r = voz.rec;
+    voz.ativa = false;
+    voz.ouvindo = '';
+    if (cancelar) { voz.sessao++; voz.rec = null; }
+    if (r) { try { if (cancelar) r.abort(); else r.stop(); } catch (e) { /* nada */ } }
+    renderVoz();
+  }
+
+  function vozSessao() {
+    if (!voz.ativa || voz.rec || ecra !== 'nova' || !nova) return;
+    var r, texto = '', id = ++voz.sessao;
+    try { r = new Reconhecedor(); } catch (e) {
+      voz.ativa = false; voz.erro = 'Este navegador não deixa usar o microfone.'; renderVoz(); return;
+    }
+    voz.rec = r;
+    r.lang = voz.lang;
+    r.continuous = false;
+    r.interimResults = true;
+    r.maxAlternatives = 1;
+    r.onresult = function (ev) {
+      if (id !== voz.sessao) return;
+      texto = juntarResultados(ev.results || []);
+      if (texto) { voz.semFala = 0; voz.ouvindo = texto; renderVoz(); }
+    };
+    r.onerror = function (ev) {
+      if (id !== voz.sessao) return;
+      var e = ev && ev.error;
+      if (e === 'no-speech') {
+        voz.semFala++;
+        if (voz.semFala >= 6) { voz.ativa = false; voz.erro = 'Desliguei o microfone porque não ouvi nada. Toca no microfone para continuar.'; }
+      } else if (e === 'aborted') {
+        /* nada */
+      } else if (e === 'not-allowed' || e === 'service-not-allowed') {
+        voz.ativa = false;
+        voz.erro = 'O navegador não deixou usar o microfone. Toca no cadeado ao lado do endereço (ou nas definições do site) e permite o Microfone.';
+      } else if (e === 'network') {
+        voz.ativa = false; voz.erro = 'Sem internet: falar precisa de internet. O resto da app funciona na mesma.';
+      } else if (e === 'audio-capture') {
+        voz.ativa = false; voz.erro = 'Não encontrei o microfone do aparelho.';
+      } else if (e === 'language-not-supported' && voz.lang !== 'pt-BR') {
+        voz.lang = 'pt-BR';
+      } else {
+        voz.falhas++;
+        if (voz.falhas >= 3) { voz.ativa = false; voz.erro = 'O reconhecimento de voz não está a funcionar (' + e + ').'; }
+      }
+      renderVoz();
+    };
+    r.onend = function () {
+      if (id !== voz.sessao) return;
+      voz.rec = null;
+      voz.ouvindo = '';
+      var t = apara(texto);
+      if (t) { voz.falhas = 0; processarFala(t); }
+      if (voz.ativa && ecra === 'nova' && nova) setTimeout(vozSessao, 250);
+      else { voz.ativa = false; renderVoz(); }
+    };
+    try { r.start(); } catch (e2) {
+      voz.rec = null; voz.ativa = false; voz.erro = 'Não consegui ligar o microfone. Tenta outra vez.'; renderVoz();
+    }
+  }
+
+  function processarFala(texto) {
+    if (ecra !== 'nova' || !nova) return;
+    if (!add && $('modal-fundo').className !== 'escondido') fecharModal();
+    lerCampos();
+    var r = interpretarFala(texto, { tipo: nova.tipo === 'pedido' ? 'pedido' : 'enc', epoca: epoca, temNome: !!apara(nova.nome),
+      ultimo: voz.ultimo, semPeso: voz.semPeso });
+    voz.ouvido = texto;
+    voz.ajuda = false;
+    if (r.comando === 'parar') { vozDesligar(false); voz.linhas = [['cmd', 'Microfone desligado.']]; renderVoz(); return; }
+    if (r.comando === 'guardar') { vozGuardar(); return; }
+    if (r.comando === 'desfazer') {
+      var ant = voz.historico.pop();
+      if (ant) {
+        nova.nome = ant.nome; nova.tel = ant.tel; nova.dia = ant.dia; nova.notas = ant.notas; nova.itens = ant.itens;
+        voz.semPeso = null; voz.tocados = []; novaAlterada = true;
+        voz.linhas = [['cmd', 'Desfeito: voltei a como estava antes da última frase.']];
+      } else voz.linhas = [['aviso', 'Não há nada para desfazer.']];
+      atualizarFormVoz(); renderVoz(); return;
+    }
+    vozAplicar(r);
+    atualizarFormVoz();
+    renderVoz();
+  }
+
+  function vozAplicar(r) {
+    var L = [], mudou = false, k, j;
+    var antes = { nome: nova.nome, tel: nova.tel, dia: nova.dia, notas: nova.notas, itens: copiarItens(nova.itens) };
+    voz.tocados = [];
+    if (r.limpar) {
+      nova.nome = ''; nova.tel = ''; nova.dia = null; nova.notas = ''; nova.itens = [];
+      r.semPeso = null; r.ultimo = null; mudou = true;
+      L.push(['cmd', nova.tipo === 'pedido' ? 'Apaguei tudo o que estava neste pedido.' : 'Apaguei tudo o que estava nesta encomenda.']);
+    }
+    if (r.nome !== null) { nova.nome = r.nome; mudou = true; L.push(['ok', 'Nome: <b>' + esc(r.nome) + '</b>']); }
+    if (r.tel) { nova.tel = r.tel; mudou = true; L.push(['ok', 'Telefone: <b>' + esc(r.tel) + '</b>']); }
+    if (r.dia) {
+      if (r.dia.id && !r.dia.outra) { nova.dia = r.dia.id; mudou = true; L.push(['ok', 'Dia: <b>' + esc(diaCompleto(r.dia.id)) + '</b>']); }
+      else if (r.dia.outra) L.push(['aviso', 'O dia ' + esc(nomeDia(r.dia.id)) + ' é do ' + esc(EPOCA[r.dia.outra].nome) + '. Estas são as encomendas de ' +
+        esc(EPOCA[epoca].nome) + ': para esse dia, muda primeiro de separador no menu.']);
+      else L.push(['aviso', 'Não há o dia ' + esc(r.dia.erro) + ' na lista de dias.']);
+    }
+    if (r.notas) { nova.notas = nova.notas ? nova.notas + '\n' + r.notas : r.notas; mudou = true; L.push(['ok', 'Notas: ' + esc(r.notas)]); }
+    for (k = 0; k < r.remover.length; k++) {
+      var rm = r.remover[k], tirados = 0, falta = rm.q;
+      for (j = nova.itens.length - 1; j >= 0; j--) {
+        var o = nova.itens[j];
+        if (o.p !== rm.p || (rm.v && o.v !== rm.v) || (rm.kg != null && o.kg !== rm.kg)) continue;
+        if (falta == null) { tirados += o.q; nova.itens.splice(j, 1); continue; }
+        var tira = Math.min(falta, o.q);
+        o.q -= tira; falta -= tira; tirados += tira;
+        if (o.q <= 0) nova.itens.splice(j, 1);
+        if (!falta) break;
+      }
+      var nomeRm = esc(nomeItem({ p: rm.p, v: rm.v })) + (rm.kg != null ? ' de ' + num(rm.kg) + ' kg' : '');
+      if (tirados) { mudou = true; L.push(['ok', 'Tirei: <b>' + tirados + ' &times;</b> ' + nomeRm]); }
+      else L.push(['aviso', 'Não há ' + nomeRm + ' no pedido.']);
+    }
+    if (r.tirarUltimo) {
+      var ul = nova.itens.pop();
+      if (ul) { mudou = true; L.push(['ok', 'Tirei o último: ' + htmlItem(ul)]); }
+      else L.push(['aviso', 'O pedido ainda está vazio.']);
+    }
+    for (k = 0; k < r.itens.length; k++) {
+      var it = r.itens[k], ja = null;
+      for (j = 0; j < nova.itens.length; j++) {
+        var x = nova.itens[j];
+        if (x.p === it.p && (x.v || null) === (it.v || null) && x.m === it.m && x.kg === it.kg) { ja = x; break; }
+      }
+      if (ja) ja.q += it.q; else { ja = { p: it.p, v: it.v, m: it.m, kg: it.kg, q: it.q }; nova.itens.push(ja); }
+      if (voz.tocados.indexOf(ja) < 0) voz.tocados.push(ja);
+      mudou = true;
+      L.push(['ok', '+ ' + htmlItem(it)]);
+    }
+    for (k = 0; k < r.avisos.length; k++) L.push(['aviso', esc(r.avisos[k])]);
+    for (k = 0; k < r.naoPercebi.length; k++) L.push(['aviso', 'Não percebi: «' + esc(r.naoPercebi[k]) + '»']);
+    if (r.nomeNovo) L.push(['aviso', 'Já há um nome. Para o mudar, diz «nome ' + esc(r.nomeNovo) + '».']);
+    if (r.guardarDepois) L.push(['cmd', 'Ainda não guardei. Vê se está tudo certo e diz só «adicionar».']);
+    if (!L.length) L.push(['aviso', 'Não percebi. Tenta outra vez, um bocadinho mais devagar.']);
+    voz.semPeso = r.semPeso;
+    voz.ultimo = r.ultimo;
+    if (mudou) {
+      voz.historico.push(antes);
+      if (voz.historico.length > 30) voz.historico.shift();
+      novaAlterada = true;
+    }
+    voz.linhas = L;
+  }
+
+  function faltasNova() {
+    if (nova.tipo === 'pedido') return (!nova.id && !nova.itens.length) ? ['pelo menos um produto'] : [];
+    var f = [];
+    if (!apara(nova.nome)) f.push('o nome do cliente');
+    if (!nova.dia) f.push('o dia de levantamento');
+    if (!nova.itens.length) f.push('pelo menos um produto');
+    return f;
+  }
+
+  function juntarFaltas(f) { return f.length === 1 ? f[0] : f.slice(0, -1).join(', ') + ' e ' + f[f.length - 1]; }
+
+  function vozGuardar() {
+    lerCampos();
+    var f = faltasNova();
+    if (f.length) {
+      voz.linhas = [['aviso', 'Ainda não guardei: falta ' + esc(juntarFaltas(f)) + '.']];
+      renderVoz();
+      return;
+    }
+    voz.continuar = true;
+    guardarNova();
+    if (nova) voz.continuar = false;
+  }
+
+  // ao guardar (por voz ou com o botão): desliga o microfone; se se estava a usar a voz,
+  // o botão "Nova encomenda" da janela seguinte já liga o microfone
+  function vozAoGuardar() {
+    var com = voz.ativa || voz.continuar;
+    if (voz.ativa || voz.rec) vozDesligar(true);
+    vozReset();
+    voz.continuar = !!com;
+  }
+
+  // põe no ecrã o que a voz mudou, sem perder a posição da lista de produtos
+  function atualizarFormVoz() {
+    if (ecra !== 'nova' || !nova) return;
+    var c = document.querySelectorAll('[data-campo]');
+    for (var k = 0; k < c.length; k++) {
+      var v = nova[c[k].getAttribute('data-campo')] || '';
+      if (c[k].value !== v) c[k].value = v;
+    }
+    if ($('nova-dias')) $('nova-dias').innerHTML = htmlDiasNova();
+    if ($('nova-itens')) atualizarPedido();
+  }
+
+  function htmlBotaoVoz() {
+    if (!Reconhecedor) return '';
+    return '<button class="btn mic' + (voz.ativa ? ' ativa' : '') + '" id="voz-btn" data-a="voz">' + textoBotaoVoz() + '</button>';
+  }
+
+  function textoBotaoVoz() {
+    if (novaEstreita) return voz.ativa ? '&#9632;' : '&#x1F3A4;';
+    return voz.ativa ? '&#9632; Parar' : '&#x1F3A4; Falar';
+  }
+
+  function renderVoz() {
+    var b = $('voz-btn'), cx = $('voz-caixa');
+    if (b) { b.className = 'btn mic' + (voz.ativa ? ' ativa' : ''); b.innerHTML = textoBotaoVoz(); }
+    if (!cx) return;
+    var ver = voz.ativa || voz.erro || voz.ouvido || voz.linhas.length;
+    cx.className = 'voz-caixa' + (novaEstreita ? ' voz-movel' : '') + (voz.ativa ? ' ativa' : '') + (ver ? '' : ' escondido');
+    var mv = document.querySelector('.nova-movel');
+    if (mv) mv.className = 'nova-movel' + (ver ? ' com-voz' : '');
+    if (!ver) { cx.innerHTML = ''; return; }
+    var ped = nova && nova.tipo === 'pedido', h = '';
+    if (!voz.ativa) h += '<button class="voz-x" data-a="voz-fechar">&times;</button>';
+    h += '<div class="voz-topo">' + (voz.ativa ? '<span class="voz-ponto"></span><b>A ouvir</b> &mdash; podes falar' : 'Microfone desligado') + '</div>';
+    if (voz.ouvindo) h += '<div class="voz-ouvido interino">&laquo;' + esc(voz.ouvindo) + '&hellip;&raquo;</div>';
+    else if (voz.ouvido) h += '<div class="voz-ouvido">&laquo;' + esc(voz.ouvido) + '&raquo;</div>';
+    if (voz.erro) h += '<div class="voz-erro">' + esc(voz.erro) + '</div>';
+    if (voz.linhas.length) {
+      h += '<div class="voz-linhas">';
+      for (var k = 0; k < voz.linhas.length; k++) h += '<div class="voz-linha ' + voz.linhas[k][0] + '">' + voz.linhas[k][1] + '</div>';
+      h += '</div>';
+    }
+    if (voz.ativa && voz.ajuda) {
+      h += '<div class="voz-ajuda">Fala assim: ' + (ped ? '&laquo;dez pães de ló de 1 kg e vinte tigelas&raquo;'
+        : '&laquo;Maria Silva, dia 31, dois pães de ló de quilo e meio e uma tarte de morango&raquo;') +
+        '. Podes dizer por partes.</div>';
+    }
+    if (novaEstreita && nova && !ped && (nova.nome || nova.dia || nova.itens.length)) {
+      h += '<div class="voz-resumo"><b>' + esc(apara(nova.nome) || 'Sem nome') + '</b> &middot; ' + (nova.dia ? esc(nomeDia(nova.dia)) : 'sem dia') +
+        ' &middot; ' + nova.itens.length + (nova.itens.length === 1 ? ' produto' : ' produtos') + '</div>';
+    }
+    if (voz.ativa) {
+      h += '<div class="voz-cmds">Quando estiver tudo certo, diz <b>&laquo;adicionar&raquo;</b>. Também: &laquo;tira o último&raquo;, ' +
+        '&laquo;desfazer&raquo;, &laquo;parar&raquo;.</div>';
+    }
+    cx.innerHTML = h;
+  }
+
+  // o aparelho bloqueou ou a app foi para segundo plano: desliga o microfone
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && voz.ativa) vozDesligar(true);
+  }, false);
+
+  // para os testes automáticos
+  window.odoisVoz = { interpretar: interpretarFala };
+
+
   /* ======================= AÇÕES (toques) ======================= */
   var acoes = {
     voltar: function () {
       var destino = 'menu';
       if (ecra === 'nova') {
+        if (voz.ativa || voz.rec) vozDesligar(true);
         lerCampos();
         var ePedido = nova && nova.tipo === 'pedido';
         if (ePedido) destino = 'past';
@@ -1822,7 +2699,9 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     'vtec-ok': function () { vtecOk(); },
     'ir-sobras': function () { filtros.invVista = 'sobra'; ir('inv'); },
     'pos-past': function () { fecharModal(); ir('past'); },
-    'pos-ped-novo': function () { fecharModal(); abrirPedidoForm(false); },
+    'pos-ped-novo': function () { var c = voz.continuar; fecharModal(); abrirPedidoForm(false); if (c) vozLigar(); },
+    voz: function () { if (voz.ativa) vozDesligar(false); else { voz.erro = ''; vozLigar(); } },
+    'voz-fechar': function () { voz.linhas = []; voz.ouvido = ''; voz.erro = ''; renderVoz(); },
     nova: function () { abrirNova(null); },
     epoca: function (v) {
       if (!EPOCA[v] || v === epoca) return;
@@ -1857,7 +2736,7 @@ body.standalone #modal { margin-top: 44px; margin-top: calc(24px + env(safe-area
     'ver-pedido': function () { var s = $('sec-pedido'); if (s && s.scrollIntoView) s.scrollIntoView(); },
     'pos-menu': function () { fecharModal(); ir('menu'); },
     'pos-lista': function () { fecharModal(); ir('lista'); },
-    'pos-nova': function () { fecharModal(); abrirNova(null); },
+    'pos-nova': function () { var c = voz.continuar; fecharModal(); abrirNova(null); if (c) vozLigar(); },
 
     // janela adicionar
     'add-var': function (v) { add.v = PROD[add.p].variantes[+v]; renderAdd(); },
